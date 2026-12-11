@@ -23,13 +23,13 @@ h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0}
 button{font:inherit;cursor:pointer}
 input,textarea{font:inherit;color:inherit}
 .oculto{display:none!important}
-.heroe{position:relative;overflow:hidden;color:#fff;padding:26px 5vw 34px;background:radial-gradient(circle at 12% 0,#12B5D6 0,transparent 50%),radial-gradient(circle at 95% 100%,#9BE33B66 0,transparent 45%),var(--az)}
+.heroe{position:relative;overflow:hidden;color:#fff;padding:16px 5vw 26px;background:radial-gradient(circle at 12% 0,#12B5D6 0,transparent 50%),radial-gradient(circle at 95% 100%,#9BE33B66 0,transparent 45%),var(--az)}
 .heroe .burbuja{position:absolute;border-radius:50%;background:rgba(255,255,255,.12);animation:flota 9s ease-in-out infinite}
 @keyframes flota{50%{transform:translateY(-18px)}}
-.marca{position:relative;display:flex;align-items:center;gap:16px}
-.marca h1{font:800 clamp(34px,6vw,64px)/1 Sora,sans-serif;letter-spacing:1px}
-.marca h1 i{font-style:normal;background:linear-gradient(90deg,#3FD0EE,#9BE33B);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lema{position:relative;font-size:clamp(16px,2vw,22px);color:#D4F3FB;margin:12px 0 0;max-width:720px;font-style:italic}
+.marca{position:relative;display:flex;justify-content:center;margin:0}
+.marca svg{width:min(400px,90vw);height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#aviso{text-align:center}
 .nota{position:relative;display:inline-block;margin-top:14px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 14px;font-weight:600}
 .cerrada{position:relative;display:inline-block;margin-top:14px;background:#FFD9C2;color:#6B2A00;border-radius:12px;padding:10px 14px;font-weight:700}
 main{padding:20px 5vw 120px}
@@ -91,28 +91,108 @@ footer{text-align:center;color:var(--tx2);font-size:13px;padding:20px}
   <span class="burbuja" style="width:120px;height:120px;right:8%;top:16px"></span>
   <span class="burbuja" style="width:46px;height:46px;right:22%;top:110px;animation-delay:-3s"></span>
   <span class="burbuja" style="width:70px;height:70px;left:58%;top:-20px;animation-delay:-6s"></span>
-  <div class="marca">
-    <svg width="78" height="94" viewBox="0 0 100 120" aria-hidden="true"><defs>
-    <linearGradient id="tg" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#5BE7FF"/><stop offset=".55" stop-color="#12B5D6"/><stop offset="1" stop-color="#075A8C"/></linearGradient>
-    <linearGradient id="to" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C6F55A"/><stop offset="1" stop-color="#7FD11F"/></linearGradient>
-    <linearGradient id="tn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#FF6A00"/></linearGradient>
-    <clipPath id="tc"><path d="M50 4C50 4 90 50 90 76a40 40 0 0 1-80 0C10 50 50 4 50 4z"/></clipPath>
-  </defs>
-  <path d="M50 4C50 4 90 50 90 76a40 40 0 0 1-80 0C10 50 50 4 50 4z" fill="url(#tg)"/>
-  <g clip-path="url(#tc)">
-    <path d="M0 88c12-8 24-8 36 0s24 8 36 0 22-8 30-2v40H0z" fill="url(#to)"/>
-    <path d="M0 96c12-7 24-7 36 0s24 7 36 0 22-7 30-2v30H0z" fill="#3FA80F" opacity=".35"/>
-  </g>
-  <path d="M44 30h12v8c0 2.5 8 6 8 15v34a5 5 0 0 1-5 5H41a5 5 0 0 1-5-5V53c0-9 8-12.5 8-15z" fill="#fff"/>
-  <rect x="43" y="24" width="14" height="6" rx="2" fill="url(#tn)"/>
-  <rect x="36" y="60" width="28" height="13" fill="#063B5C" opacity=".9"/>
-  <path d="M40 66.5h20" stroke="#9BE33B" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="24" cy="66" r="4" fill="#fff" opacity=".85"/><circle cx="73" cy="58" r="3" fill="#fff" opacity=".8"/>
-  <circle cx="70" cy="44" r="1.8" fill="#fff" opacity=".7"/><circle cx="28" cy="52" r="2.2" fill="#fff" opacity=".7"/>
-  <path d="M24 74c0-12 6-24 14-36" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".45"/></svg>
-    <h1>BEBI<i>DRIAN</i></h1>
-  </div>
-  <p class="lema">«No te quedes sin vida, refréscate con estas bebidas»</p>
+  <h1 class="marca"><span class="sr">BEBIDRIAN · No te quedes sin vida, refréscate con estas bebidas</span><svg role="img" aria-label="BEBIDRIAN" viewBox="0 0 400 494"><g><defs>
+  <radialGradient id="ltfondo" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#7DEBFF"/><stop offset=".6" stop-color="#19B8DA"/><stop offset="1" stop-color="#0B6E9E"/></radialGradient>
+  <linearGradient id="ltgas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5A3C"/><stop offset=".5" stop-color="#FF8A3D"/><stop offset="1" stop-color="#E23A1E"/></linearGradient>
+  <linearGradient id="ltcaja" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC233"/><stop offset="1" stop-color="#FF9A1A"/></linearGradient>
+  <linearGradient id="ltlata" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6CC51F"/><stop offset=".45" stop-color="#B8F25A"/><stop offset="1" stop-color="#4E9A12"/></linearGradient>
+  <linearGradient id="ltcuerpo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173F6B"/><stop offset="1" stop-color="#0A2440"/></linearGradient>
+  <linearGradient id="lthielo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#BFF1FF" stop-opacity=".8"/></linearGradient>
+</defs>
+<!-- salpicadura de fondo -->
+<path d="M200 22c38 0 52 22 80 26s58-6 70 24-14 44-4 70 34 40 18 70-52 20-74 40-30 50-74 50-52-30-74-50-58-10-74-40 8-44 18-70-30-40-4-70 32-20 60-24 20-26 58-26z" fill="url(#ltfondo)"/>
+<g fill="#fff" opacity=".9"><circle cx="66" cy="70" r="7"/><circle cx="50" cy="98" r="4"/><circle cx="342" cy="64" r="8"/><circle cx="360" cy="92" r="4.5"/><circle cx="322" cy="40" r="3.5"/><circle cx="84" cy="44" r="3.5"/></g>
+<g fill="#fff" opacity=".35"><circle cx="140" cy="70" r="5"/><circle cx="262" cy="58" r="6"/><circle cx="292" cy="110" r="3.5"/><circle cx="118" cy="120" r="3"/></g>
+
+<!-- botella de gaseosa (izquierda, inclinada) -->
+<g transform="rotate(-16 112 190)">
+  <path d="M100 92h24v14c0 4 16 10 16 30v104a10 10 0 0 1-10 10H94a10 10 0 0 1-10-10V136c0-20 16-26 16-30z" fill="url(#ltgas)" stroke="#7A1A08" stroke-width="3"/>
+  <rect x="98" y="82" width="28" height="13" rx="3" fill="#FFFFFF" stroke="#7A1A08" stroke-width="3"/>
+  <rect x="84" y="168" width="56" height="34" fill="#FFF6E0" stroke="#7A1A08" stroke-width="3"/>
+  <path d="M92 185c8-8 16 8 24 0s16 8 24 0" stroke="#FF5A3C" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M95 125c0-10 6-16 10-18" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7" fill="none"/>
+  <path d="M93 212v24" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <g fill="#fff" opacity=".8"><circle cx="122" cy="222" r="3"/><circle cx="114" cy="234" r="2"/><circle cx="128" cy="140" r="2.5"/></g>
+</g>
+
+<!-- cajita de jugo (derecha) con sorbete -->
+<g transform="rotate(10 290 190)">
+  <path d="M300 74l6-26" stroke="#FF3D7F" stroke-width="7" stroke-linecap="round"/>
+  <path d="M306 48l14-4" stroke="#FF3D7F" stroke-width="7" stroke-linecap="round"/>
+  <path d="M258 104l12-24h52l12 24z" fill="#FFE08A" stroke="#7A4200" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="258" y="104" width="76" height="128" rx="6" fill="url(#ltcaja)" stroke="#7A4200" stroke-width="3"/>
+  <circle cx="296" cy="164" r="26" fill="#FFF3D6" stroke="#7A4200" stroke-width="3"/>
+  <circle cx="296" cy="164" r="19" fill="#FF8A1A"/>
+  <g stroke="#FFE3B0" stroke-width="2.5"><path d="M296 145v38M277 164h38M283 151l26 26M309 151l-26 26"/></g>
+  <circle cx="296" cy="164" r="4" fill="#FFF3D6"/>
+  <path d="M270 120v26" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+  <rect x="272" y="206" width="48" height="12" rx="6" fill="#fff" opacity=".85"/>
+</g>
+
+<!-- lata (atrás, derecha abajo) -->
+<g transform="rotate(-8 330 240)">
+  <rect x="306" y="196" width="50" height="78" rx="9" fill="url(#ltlata)" stroke="#2F5E08" stroke-width="3"/>
+  <rect x="310" y="190" width="42" height="10" rx="4" fill="#D9DEE3" stroke="#2F5E08" stroke-width="3"/>
+  <path d="M314 226h34" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M316 240h20" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <path d="M315 252v14" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+</g>
+
+<!-- pingüino Drian -->
+<g>
+  <ellipse cx="200" cy="300" rx="70" ry="9" fill="#06314F" opacity=".25"/>
+  <!-- alas -->
+  <path d="M146 200c-22 4-34-14-30-30 10 6 24 8 34 4z" fill="url(#ltcuerpo)" stroke="#06182B" stroke-width="3"/>
+  <path d="M254 196c20-8 30-30 24-44-8 10-20 16-30 16z" fill="url(#ltcuerpo)" stroke="#06182B" stroke-width="3"/>
+  <!-- cuerpo -->
+  <path d="M200 118c44 0 66 40 66 92 0 46-28 82-66 82s-66-36-66-82c0-52 22-92 66-92z" fill="url(#ltcuerpo)" stroke="#06182B" stroke-width="3.5"/>
+  <path d="M200 160c28 0 44 26 44 60 0 34-20 60-44 60s-44-26-44-60c0-34 16-60 44-60z" fill="#FFFFFF"/>
+  <!-- cara -->
+  <path d="M164 160c0-18 16-28 36-28s36 10 36 28c0 8-6 12-12 12-8 0-14-6-24-6s-16 6-24 6c-6 0-12-4-12-12z" fill="#FFFFFF"/>
+  <ellipse cx="183" cy="152" rx="11" ry="13" fill="#0A2440"/><ellipse cx="217" cy="152" rx="11" ry="13" fill="#0A2440"/>
+  <circle cx="187" cy="147" r="4.5" fill="#fff"/><circle cx="221" cy="147" r="4.5" fill="#fff"/>
+  <circle cx="180" cy="157" r="2" fill="#fff" opacity=".8"/><circle cx="214" cy="157" r="2" fill="#fff" opacity=".8"/>
+  <ellipse cx="170" cy="172" rx="8" ry="5" fill="#FF8FB0" opacity=".7"/><ellipse cx="230" cy="172" rx="8" ry="5" fill="#FF8FB0" opacity=".7"/>
+  <path d="M188 168c4-4 20-4 24 0-4 10-20 10-24 0z" fill="#FF9A1A" stroke="#B85A00" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- bufanda lima -->
+  <path d="M150 188c30 12 70 12 100 0l2 14c-32 12-72 12-104 0z" fill="#9BE33B" stroke="#3F7A0C" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M226 198l8 30-14 2-6-28z" fill="#86D12A" stroke="#3F7A0C" stroke-width="3" stroke-linejoin="round"/>
+  <!-- patitas -->
+  <path d="M172 286c-12 0-18 8-12 12h28c2-6-6-12-16-12zM228 286c12 0 18 8 12 12h-28c-2-6 6-12 16-12z" fill="#FF9A1A" stroke="#B85A00" stroke-width="2.5"/>
+  <!-- brillo de la cabeza -->
+  <path d="M168 132c6-6 14-9 22-10" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35" fill="none"/>
+</g>
+
+<!-- vaso con sorbete que sostiene el pingüino (al frente, izquierda) -->
+<g>
+  <path d="M150 200l38-30" stroke="#2ED3B7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M128 200h44l-6 56a8 8 0 0 1-8 7h-16a8 8 0 0 1-8-7z" fill="#C9F4FF" fill-opacity=".85" stroke="#0B6E9E" stroke-width="3"/>
+  <path d="M131 222h38l-3.6 34a6 6 0 0 1-6 5h-18a6 6 0 0 1-6-5z" fill="#FF8A3D"/>
+  <rect x="136" y="210" width="14" height="14" rx="3" fill="url(#lthielo)" stroke="#7FD3EA" stroke-width="2" transform="rotate(-12 143 217)"/>
+  <rect x="150" y="214" width="13" height="13" rx="3" fill="url(#lthielo)" stroke="#7FD3EA" stroke-width="2" transform="rotate(14 156 220)"/>
+  <path d="M168 194a14 14 0 1 1-28 0z" fill="#FFB21E" stroke="#B85A00" stroke-width="2.5"/>
+  <path d="M154 194v-12M154 194l-9-8M154 194l9-8" stroke="#FFE3A3" stroke-width="2"/>
+  <!-- ala que lo agarra -->
+  <path d="M168 230c-8-2-14 4-12 10 2 5 10 6 16 2z" fill="#173F6B" stroke="#06182B" stroke-width="2.5"/>
+</g>
+
+<!-- hielos al pie -->
+<g stroke="#7FD3EA" stroke-width="2.5">
+  <rect x="236" y="272" width="26" height="24" rx="6" fill="url(#lthielo)" transform="rotate(12 249 284)"/>
+  <rect x="262" y="282" width="20" height="18" rx="5" fill="url(#lthielo)" transform="rotate(-10 272 291)"/>
+  <rect x="100" y="280" width="22" height="20" rx="5" fill="url(#lthielo)" transform="rotate(-14 111 290)"/>
+</g>
+<!-- rodaja de naranja -->
+<g transform="translate(76 262)"><circle r="20" fill="#FFF3D6" stroke="#B85A00" stroke-width="2.5"/><circle r="15" fill="#FF8A1A"/><g stroke="#FFE3B0" stroke-width="2"><path d="M0-15v30M-15 0h30M-10-10l20 20M10-10l-20 20"/></g></g></g><g transform="translate(0 296)"><defs><linearGradient id="ltccin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#E55A00"/></linearGradient></defs>
+  <path d="M10 30l34-6-8 22 8 22-34-6 12-16z" fill="#B84600"/><path d="M390 30l-34-6 8 22-8 22 34-6-12-16z" fill="#B84600"/>
+  <path d="M40 18c100-14 220-14 320 0v52c-100-14-220-14-320 0z" fill="url(#ltccin)" stroke="#7A2E00" stroke-width="3"/>
+  <text x="200" y="58" text-anchor="middle" font-family="Sora, sans-serif" font-weight="800" font-size="44" letter-spacing="2" fill="#fff" stroke="#7A2E00" stroke-width="7" paint-order="stroke" stroke-linejoin="round">BEBI<tspan fill="#C9F75E">DRIAN</tspan></text></g><g transform="translate(0 388)"><defs><linearGradient id="ltllem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9F75E"/><stop offset="1" stop-color="#7FD11F"/></linearGradient></defs>
+  <g transform="rotate(-3 200 26)"><text x="200" y="36" text-anchor="middle" font-family="Sora, sans-serif" font-weight="800" font-size="29" fill="#FFFFFF" stroke="#0B6E9E" stroke-width="7" paint-order="stroke" stroke-linejoin="round">¡No te quedes sin vida!</text></g>
+  <rect x="46" y="54" width="308" height="42" rx="21" fill="url(#ltllem)" stroke="#3F7A0C" stroke-width="3"/>
+  <path d="M62 64c6-4 14-4 20 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" fill="none"/>
+  <text x="200" y="82" text-anchor="middle" font-family="Sora, sans-serif" font-weight="700" font-size="19" fill="#063B5C">refréscate con estas bebidas</text>
+  <path d="M30 64c-6 8-6 14 0 16 6-2 6-8 0-16z" fill="#2ED3B7"/><path d="M370 60c-5 7-5 12 0 14 5-2 5-7 0-14z" fill="#2ED3B7"/>
+  <circle cx="22" cy="88" r="3" fill="#2ED3B7"/><circle cx="380" cy="84" r="3.5" fill="#2ED3B7"/></g></svg></h1>
   <div id="aviso"></div>
 </header>
 <main>
