@@ -46,8 +46,6 @@ input,select,textarea{font:inherit;color:inherit}
 .teclado button:active{background:rgba(255,255,255,.3)}
 .teclado .vacio{visibility:hidden}
 #ingErr{min-height:24px;color:#FFD2B5;font-weight:600;margin-top:12px}
-.quienes{display:grid;gap:12px;width:min(340px,100%);margin-top:16px}
-.quienes button{padding:18px;border-radius:14px;border:0;background:#fff;color:var(--az);font:700 20px Sora,sans-serif}
 
 /* ── estructura ── */
 #app{min-height:100%;display:flex;flex-direction:column}
@@ -374,11 +372,6 @@ svg text{font-family:Inter,sans-serif}
     <div class="pin-puntos" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="teclado" id="teclado"></div>
   </div>
-  <div id="quienCaja" class="oculto">
-    <div style="font:700 22px Sora,sans-serif">¿Quién eres?</div>
-    <div class="dim" style="color:#BFE9F5">Se pregunta una sola vez en este celular</div>
-    <div class="quienes" id="quienes"></div>
-  </div>
   <div id="ingErr" role="alert"></div>
 </section>
 
@@ -541,7 +534,7 @@ async function api(accion, d = {}) {
 let pin = '';
 function mostrarIngreso() {
   $('#app').classList.add('oculto'); $('#ingreso').classList.remove('oculto');
-  $('#pinCaja').classList.remove('oculto'); $('#quienCaja').classList.add('oculto');
+  $('#pinCaja').classList.remove('oculto');
   pin = ''; pintarPin();
 }
 function pintarPin() { document.querySelectorAll('.pin-puntos span').forEach((s, i) => s.classList.toggle('lleno', i < pin.length)); }
@@ -554,13 +547,19 @@ async function tecla(k) {
   pintarPin();
   if (pin.length < 4) return;
   try {
-    const r = await rpc('bdr_entrar', { p_pin: pin, p_quien: '' });
+    const r = await rpc('bdr_entrar', { p_pin: pin, p_quien: queEquipo() });   // cada persona tiene su PIN: el PIN dice quién vende
     if (r.error) { $('#ingErr').textContent = r.error; pin = ''; pintarPin(); navigator.vibrate && navigator.vibrate(200); return; }
     llave = r.token; localStorage.setItem('bdr_llave', llave);
     await api('estado');
-    $('#pinCaja').classList.add('oculto'); $('#quienCaja').classList.remove('oculto');
-    $('#quienes').innerHTML = D.config.vendedores.map(n => `<button type="button" data-a="soy" data-v="${esc(n)}">${esc(n)}</button>`).join('');
+    entrarApp(); traerQr();
   } catch (e) { $('#ingErr').textContent = e.message; pin = ''; pintarPin(); }
+}
+// Nombre corto del equipo, para que Christian vea en el portal qué celulares están conectados.
+function queEquipo() {
+  const u = navigator.userAgent;
+  const tipo = /iPhone|Android.+Mobile|Mobile/i.test(u) ? 'Celular' : /iPad|Tablet|Android/i.test(u) ? 'Tablet' : 'Computadora';
+  const so = /iPhone|iPad|Mac OS/i.test(u) ? (tipo === 'Computadora' ? 'Mac' : 'Apple') : /Android/i.test(u) ? 'Android' : /Windows/i.test(u) ? 'Windows' : /Linux/i.test(u) ? 'Linux' : '';
+  return (tipo + ' ' + so).trim();
 }
 function salirLocal() { llave = null; localStorage.removeItem('bdr_llave'); D = null; mostrarIngreso(); }
 
@@ -1024,14 +1023,9 @@ function vAjustes() {
       <div class="yape-num" style="background:#E3F1F6;margin-top:14px;word-break:break-all;font-size:14px">${esc(url)}</div>
       <div class="bts dos"><button class="bt" data-a="compartirTienda">📤 Compartir tienda</button><a class="bt" href="./" target="_blank" rel="noopener">🌐 Abrir</a></div>
       <button class="bt publi-g ancho" style="margin-top:10px" data-a="publicidad">📣 Publicidad para WhatsApp y redes</button></div>
-    <div class="card"><h3 style="font-size:17px">👥 Quiénes venden</h3>
-      <p class="dim" style="margin:6px 0">En este celular vende: <b>${esc(D.quien)}</b></p>
-      <div class="bts">${c.vendedores.map(n => `<button class="bt ${n === D.quien ? 'pri' : ''}" data-a="soyAjuste" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
-      <label class="et" for="cVend">Nombres (separados por coma)</label><input class="in" id="cVend" value="${esc(c.vendedores.join(', '))}">
-      <button class="bt ancho" style="margin-top:8px" data-a="guardarVend">Guardar nombres</button>
-      <h3 style="font-size:17px;margin-top:18px">🔒 PIN</h3><p class="dim" style="margin:4px 0">Es el mismo para todos. Si lo cambias, avísales.</p>
-      <div class="bts dos"><input class="in" id="pinAct" type="password" inputmode="numeric" maxlength="4" placeholder="PIN actual"><input class="in" id="pinNue" type="password" inputmode="numeric" maxlength="4" placeholder="PIN nuevo"></div>
-      <button class="bt ancho" style="margin-top:8px" data-a="cambiarPin">Cambiar PIN</button>
+    <div class="card"><h3 style="font-size:17px">👤 En este celular</h3>
+      <p class="dim" style="margin:6px 0">Entró <b>${esc(D.quien)}</b> con su PIN. Para que venda otra persona, sal y que entre con el suyo.</p>
+      <p class="dim" style="margin:6px 0">¿Olvidaste tu PIN o quieres cambiarlo? Pídeselo a Christian.</p>
       <button class="bt mal ancho" style="margin-top:18px" data-a="salir">Salir de este celular</button></div>
   </div>`;
 }
@@ -1116,8 +1110,6 @@ document.addEventListener('click', async e => {
   if (b.tagName === 'A' && a) e.preventDefault();
   if (a === 'abierta') return;
   switch (a) {
-    case 'soy': await ocupado(async () => { await api('soy', { quien: v }); entrarApp(); traerQr(); }); break;
-    case 'soyAjuste': await ocupado(async () => { await api('soy', { quien: v }); pintar(); toast('Ahora vende ' + v, true); }); break;
     case 'ir': ir(v); break;
     case 'sumar': sumar(+v); break;
     case 'restar': sumar(+v, -1); break;
@@ -1169,8 +1161,6 @@ document.addEventListener('click', async e => {
     case 'filtroStock': filtroStock = v; pintar(); break;
     case 'publiCompartir': publiCompartir(v); break;
     case 'publiGuardar': publiGuardar(v); break;
-    case 'guardarVend': await ocupado(async () => { await api('config', { vendedores: $('#cVend').value.split(',').map(x => x.trim()).filter(Boolean) }); pintar(); toast('Guardado', true); }); break;
-    case 'cambiarPin': await ocupado(async () => { await api('pin', { actual: $('#pinAct').value, nuevo: $('#pinNue').value }); pintar(); toast('🔒 PIN cambiado. Avísales a los demás.', true); }); break;
     case 'salir': if (confirm('¿Salir? Para volver a entrar pedirá el PIN.')) { try { await api('salir'); } catch { } salirLocal(); } break;
     case 'cerrar': cerrar(); break;
   }
