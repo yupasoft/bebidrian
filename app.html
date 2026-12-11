@@ -56,6 +56,8 @@ input,select,textarea{font:inherit;color:inherit}
 .barra .esp{flex:1}
 .barra .yo{font-size:13px;color:#BFE9F5;text-align:right;line-height:1.2}
 .barra .yo b{display:block;color:#fff;font-size:15px}
+.compartir-b{min-height:44px;padding:6px 12px;border-radius:12px;border:0;background:var(--lima);color:#063B5C;font:800 14px Sora,sans-serif;display:flex;align-items:center;gap:6px;white-space:nowrap}
+@media (max-width:520px){.barra .logo b,.barra .yo{display:none}.barra{gap:8px}}
 .ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;display:grid;place-items:center}
 main{flex:1;padding:14px 14px 150px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--borde);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(6,59,92,.08)}
@@ -98,6 +100,7 @@ label.et{display:block;font-weight:700;font-size:14px;color:var(--tx2);margin:12
 
 /* ── vender ── */
 .vender{display:grid;gap:14px}
+.compartir-g{margin-bottom:12px;background:linear-gradient(90deg,#C9F75E,#7FD11F);border-color:#3F7A0C;color:#063B5C}
 .prods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .prod{position:relative;text-align:left;border:2px solid var(--borde);background:#fff;border-radius:16px;padding:12px;min-height:104px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--sombra)}
 .prod:active{transform:scale(.97)}
@@ -366,7 +369,7 @@ svg text{font-family:Inter,sans-serif}
 <!-- App -->
 <div id="app" class="oculto">
   <header class="barra">
-    <a class="logo" href="#" data-a="ir" data-v="inicio" aria-label="BEBIDRIAN"><svg width="38" height="38" aria-hidden="true" viewBox="0 0 100 100"><defs><clipPath id="cacc"><circle cx="50" cy="50" r="48"/></clipPath><radialGradient id="cacf" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#7DEBFF"/><stop offset="1" stop-color="#0B6E9E"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#cacf)"/><g clip-path="url(#cacc)"><svg width="38" height="38" aria-hidden="true" x="0" y="0" width="100" height="100" viewBox="125 92 150 150"><defs>
+    <a class="logo" href="#" data-a="ir" data-v="inicio" aria-label="BEBIDRIAN"><svg width="38" height="38" aria-hidden="true" viewBox="0 0 100 100"><defs><clipPath id="cacc"><circle cx="50" cy="50" r="48"/></clipPath><radialGradient id="cacf" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#7DEBFF"/><stop offset="1" stop-color="#0B6E9E"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#cacf)"/><g clip-path="url(#cacc)"><svg x="0" y="0" width="100" height="100" viewBox="125 92 150 150"><defs>
   <radialGradient id="cafondo" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#7DEBFF"/><stop offset=".6" stop-color="#19B8DA"/><stop offset="1" stop-color="#0B6E9E"/></radialGradient>
   <linearGradient id="cagas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5A3C"/><stop offset=".5" stop-color="#FF8A3D"/><stop offset="1" stop-color="#E23A1E"/></linearGradient>
   <linearGradient id="cacaja" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFC233"/><stop offset="1" stop-color="#FF9A1A"/></linearGradient>
@@ -461,6 +464,7 @@ svg text{font-family:Inter,sans-serif}
 <g transform="translate(76 262)"><circle r="20" fill="#FFF3D6" stroke="#B85A00" stroke-width="2.5"/><circle r="15" fill="#FF8A1A"/><g stroke="#FFE3B0" stroke-width="2"><path d="M0-15v30M-15 0h30M-10-10l20 20M10-10l-20 20"/></g></g></svg></g><circle cx="50" cy="50" r="47" fill="none" stroke="#fff" stroke-width="3"/></svg><b>BEBI<i>DRIAN</i></b></a>
     <span class="esp"></span>
     <span class="yo" id="yo"></span>
+    <button class="compartir-b" data-a="compartirTienda" title="Mandar la tienda a tus clientes">📤 <span>Compartir tienda</span></button>
     <button class="ib solo-cel" data-a="ir" data-v="resultados" aria-label="Resultados" title="Resultados">📊</button>
     <button class="ib" data-a="ir" data-v="ajustes" aria-label="Ajustes" title="Ajustes">⚙️</button>
   </header>
@@ -579,6 +583,7 @@ function vVender() {
     .sort((a, b) => b.vendidos - a.vendidos || a.nombre.localeCompare(b.nombre));
   return `<div class="titulo"><h2>Vender</h2></div>
   <div class="vender"><div>
+    <button class="bt ancho compartir-g" data-a="compartirTienda">📤 Compartir la tienda con tus clientes</button>
     <div class="buscar"><input class="in" id="fBuscar" type="search" placeholder="Buscar bebida…" value="${esc(filtro)}" autocomplete="off"><button class="bt nar" data-a="escVender">📷 Escanear</button></div>
     ${ps.length ? `<div class="prods">${ps.map(tarjeta).join('')}</div>` : `<div class="vacio"><span class="ic">🥤</span>${D.productos.length ? 'No hay bebidas con ese nombre.' : 'Todavía no hay bebidas. Regístralas en <b>📦 Llegó mercadería</b>.'}</div>`}
     ${ventasHoy()}
@@ -784,7 +789,7 @@ function vPedidos() {
     <div class="bts"><a class="bt" href="https://wa.me/51${esc(v.pedido_celular)}?text=${encodeURIComponent(`Hola ${v.pedido_nombre}, te escribimos de BEBIDRIAN por tu pedido #${v.id} (${S(v.total)}).`)}" target="_blank" rel="noopener">💬 WhatsApp</a>
       <a class="bt" href="tel:${esc(v.pedido_celular)}">📞 Llamar</a>
       <button class="bt efec" data-a="entregar" data-v="${v.id}">✅ Entregado</button><button class="bt mal" data-a="cancelarPedido" data-v="${v.id}">✕ Cancelar</button></div>
-  </div>`).join('')}</div>` : '<div class="card vacio"><span class="ic">🛵</span>No hay pedidos esperando. Cuando alguien pida por la página web, aparecerá aquí.</div>'}`;
+  </div>`).join('')}</div>` : '<div class="card vacio"><span class="ic">🛵</span>No hay pedidos esperando. Cuando alguien pida por la página web, aparecerá aquí.<br><br><button class="bt compartir-g" data-a="compartirTienda">📤 Compartir la tienda con tus clientes</button></div>'}`;
 }
 function fEntregar(id) {
   const v = D.pendientes.find(x => x.id === id);
@@ -930,7 +935,7 @@ function vAjustes() {
       <label class="et" for="cNota">Aviso para los clientes (horario, delivery…)</label><textarea class="in" id="cNota" rows="3" maxlength="200" placeholder="Ej. Delivery gratis en la zona. Atendemos de 9 a.m. a 10 p.m.">${esc(c.tienda_nota)}</textarea>
       <button class="bt pri ancho" style="margin-top:10px" data-a="guardarNota">Guardar aviso</button>
       <div class="yape-num" style="background:#E3F1F6;margin-top:14px;word-break:break-all;font-size:14px">${esc(url)}</div>
-      <div class="bts dos"><button class="bt" data-a="compartirTienda">📤 Compartir</button><a class="bt" href="./" target="_blank" rel="noopener">🌐 Abrir</a></div></div>
+      <div class="bts dos"><button class="bt" data-a="compartirTienda">📤 Compartir tienda</button><a class="bt" href="./" target="_blank" rel="noopener">🌐 Abrir</a></div></div>
     <div class="card"><h3 style="font-size:17px">👥 Quiénes venden</h3>
       <p class="dim" style="margin:6px 0">En este celular vende: <b>${esc(D.quien)}</b></p>
       <div class="bts">${c.vendedores.map(n => `<button class="bt ${n === D.quien ? 'pri' : ''}" data-a="soyAjuste" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
@@ -1078,7 +1083,7 @@ document.addEventListener('click', async e => {
     case 'guardarYape': await ocupado(async () => { await api('config', { yape_numero: $('#cYape').value, yape_nombre: $('#cYapeNom').value, whatsapp: $('#cWa').value }); pintar(); toast('Guardado', true); }); break;
     case 'guardarNota': await ocupado(async () => { await api('config', { tienda_nota: $('#cNota').value }); pintar(); toast('Aviso guardado', true); }); break;
     case 'quitarQr': if (confirm('¿Quitar la foto del QR?')) await ocupado(async () => { await api('config', { yape_qr: null }); localStorage.removeItem('bdr_qr'); pintar(); }); break;
-    case 'compartirTienda': compartir({ title: 'BEBIDRIAN', text: 'Pide tus bebidas en BEBIDRIAN: ', url: new URL('./', location.href).href }); break;
+    case 'compartirTienda': compartirTienda(); break;
     case 'guardarVend': await ocupado(async () => { await api('config', { vendedores: $('#cVend').value.split(',').map(x => x.trim()).filter(Boolean) }); pintar(); toast('Guardado', true); }); break;
     case 'cambiarPin': await ocupado(async () => { await api('pin', { actual: $('#pinAct').value, nuevo: $('#pinNue').value }); pintar(); toast('🔒 PIN cambiado. Avísales a los demás.', true); }); break;
     case 'salir': if (confirm('¿Salir? Para volver a entrar pedirá el PIN.')) { try { await api('salir'); } catch { } salirLocal(); } break;
@@ -1105,6 +1110,17 @@ async function compartirQr() {
     if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); } catch { } return; }
   }
   compartir({ text: txt });
+}
+// Manda la tienda a los clientes: imagen del pingüino + mensaje + enlace, directo a WhatsApp u otra app del celular
+async function compartirTienda() {
+  const url = new URL('./', location.href).href;
+  const txt = `🐧🧊 ¡Pide tus bebidas heladas en BEBIDRIAN!\nNo te quedes sin vida, refréscate con estas bebidas 🥤\nElige, pide y paga con Yape aquí 👇\n${url}`;
+  try {
+    const r = await fetch('compartir.jpg'), f = new File([await r.blob()], 'bebidrian.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f], text: txt })) { await navigator.share({ files: [f], text: txt }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (navigator.share) { try { await navigator.share({ text: txt }); } catch { } return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
 }
 async function compartir(d) {
   if (navigator.share) { try { await navigator.share(d); } catch { } return; }
