@@ -112,6 +112,10 @@ label.et{display:block;font-weight:700;font-size:14px;color:var(--tx2);margin:12
 .prod{position:relative;text-align:left;border:2px solid var(--borde);background:#fff;border-radius:16px;padding:12px;min-height:104px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--sombra)}
 .prod:active{transform:scale(.97)}
 .prod .n{font-weight:700;font-size:16px;line-height:1.25}
+.prod .cab{display:flex;gap:10px;align-items:flex-start}.prod .cab .n{flex:1}
+.ft{width:52px;height:52px;flex:none;object-fit:cover;border-radius:10px;background:#E3EEF3}.ft:not([src]){visibility:hidden}
+.ft.mini{width:40px;height:40px;border-radius:8px;vertical-align:middle;margin-right:8px;float:left}
+.foto-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.foto-in img{width:84px;height:84px;object-fit:cover;border-radius:14px;border:2px solid var(--borde)}.foto-in .bt{flex:1;min-width:150px}.foto-in .mejorar{flex-basis:100%;background:linear-gradient(90deg,#C9F75E,#7FD11F);border-color:#3F7A0C;color:#063B5C}
 .prod .p{font:800 19px Sora,sans-serif;color:var(--az);margin-top:auto}
 .prod .s{font-size:12.5px;color:var(--tx2)}
 .prod .s.mal{color:var(--mal);font-weight:700}
@@ -203,6 +207,7 @@ label.et{display:block;font-weight:700;font-size:14px;color:var(--tx2);margin:12
 .periodos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .periodos button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--borde);background:#fff;font-weight:700;color:var(--az)}
 .periodos button[aria-pressed=true]{background:var(--az);border-color:var(--az);color:#fff}
+.filtro-stock{margin:4px 0 12px}.filtro-stock button{font-size:15px}
 .periodos input{min-height:44px;border-radius:12px;border:2px solid var(--borde);padding:6px 10px}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
 .kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--borde);border-radius:var(--r);padding:14px;box-shadow:var(--sombra)}
@@ -498,6 +503,7 @@ svg text{font-family:Inter,sans-serif}
 
 
 <script src="debidrian.js"></script>
+<script src="fotos.js"></script>
 <script>
 'use strict';
 const API = 'https://ylwqztypjilecjwywawd.supabase.co/rest/v1/rpc/';
@@ -588,6 +594,7 @@ function pintar() {
   else if (vista === 'ajustes') m.innerHTML = vAjustes();
   else if (vista === 'resultados') { m.innerHTML = vResultados(); cargarResultados(); }
   pintarCarrito();
+  if (window.Fotos) Fotos.traer(D.productos);
 }
 function pintarGlobos() {
   const n = D.pendientes.length, g = $('#gPed');
@@ -615,7 +622,7 @@ function vVender() {
 function tarjeta(p) {
   const c = carro.get(p.id) || 0, libre = p.stock - p.reservado - c;
   return `<button type="button" class="prod ${c ? 'en' : ''}" data-a="sumar" data-v="${p.id}">${c ? `<span class="cant">${c}</span>` : ''}
-    <span class="n">${esc(p.nombre)}</span><span class="p">${S(p.precio)}</span>
+    ${p.foto_v ? `<span class="cab">${Fotos.img(p, 'ft')}<span class="n">${esc(p.nombre)}</span></span>` : `<span class="n">${esc(p.nombre)}</span>`}<span class="p">${S(p.precio)}</span>
     <span class="s ${libre <= 0 ? 'mal' : ''}">${libre <= 0 ? 'Revisar stock (' + p.stock + ')' : 'Quedan ' + libre}</span></button>`;
 }
 function ventasHoy() {
@@ -726,8 +733,15 @@ function verVenta(id) {
 
 // ─────────── llegó mercadería ───────────
 let seguirEscaneando = false;
+let filtroStock = 'todas';
+const quedan = p => p.stock - (p.reservado || 0);   // lo que de verdad queda para vender
+const nivel = p => quedan(p) <= 0 ? 'acabo' : quedan(p) <= 6 ? 'poco' : 'hay';
+const NIVELES = [['todas', 'Todas'], ['acabo', '🔴 Se acabaron'], ['poco', '🟠 Por acabarse'], ['hay', '🟢 Hay']];
 function vLlegada() {
-  const ps = D.productos.filter(p => !filtroProd || (p.nombre + ' ' + (p.codigo || '')).toLowerCase().includes(filtroProd.toLowerCase()));
+  const act = D.productos.filter(p => p.activo), cuenta = k => k === 'todas' ? D.productos.length : act.filter(p => nivel(p) === k).length;
+  let ps = D.productos.filter(p => !filtroProd || (p.nombre + ' ' + (p.codigo || '')).toLowerCase().includes(filtroProd.toLowerCase()));
+  if (filtroStock !== 'todas') ps = ps.filter(p => p.activo && nivel(p) === filtroStock).sort((a, b) => quedan(a) - quedan(b) || a.nombre.localeCompare(b.nombre));
+  const vacioF = { acabo: '🎉 No se acabó ninguna bebida.', poco: '👍 Ninguna está por acabarse.', hay: 'Ninguna bebida tiene más de 6.' }[filtroStock];
   return `<div class="titulo"><h2>Llegó mercadería</h2></div>
   <p class="ayuda">Escanea cada bebida que llegó. Si es nueva, le pones nombre y precio una sola vez.</p>
   <div class="llegada"><div>
@@ -737,10 +751,11 @@ function vLlegada() {
       ${D.llegadas_hoy.length ? `<div class="lista">${D.llegadas_hoy.map(l => `<div class="it"><span class="n"><b>${esc(l.nombre)}</b><small>${hora(l.creado)} · ${esc(l.quien || '')}${l.tipo === 'ajuste' ? ' · corrección' : ''}</small></span><span class="m">${l.cantidad > 0 ? '+' : ''}${l.cantidad}</span></div>`).join('')}</div>` : '<div class="dim">Nada todavía.</div>'}</div>
   </div>
   <div class="card"><div class="titulo" style="margin:0 0 8px"><h3 style="font-size:17px">Mis bebidas (${D.productos.filter(p => p.activo).length})</h3><span class="esp"></span><input class="in" id="fProd" type="search" placeholder="Buscar…" value="${esc(filtroProd)}" style="max-width:260px;min-height:44px"></div>
-    ${ps.length ? `<table class="tabla"><thead><tr><th>Bebida</th><th class="num">Precio</th><th class="num">Stock</th></tr></thead><tbody>
-      ${ps.map(p => `<tr class="clic" data-a="editar" data-v="${p.id}"><td><b>${esc(p.nombre)}</b>${!p.activo ? ' <span class="chip mal">archivado</span>' : ''}${!p.en_tienda ? ' <span class="chip">no sale en la web</span>' : ''}<br><small class="dim">${esc(p.codigo || 'sin código')}</small></td>
-        <td class="num">${S(p.precio)}</td><td class="num" style="font-weight:700;color:${p.stock <= 0 ? 'var(--mal)' : p.stock <= 6 ? 'var(--nar-t)' : 'inherit'}">${p.stock}${p.reservado ? `<br><small class="dim">${p.reservado} apartado</small>` : ''}</td></tr>`).join('')}</tbody></table>`
-      : '<div class="vacio"><span class="ic">📦</span>Todavía no hay bebidas.</div>'}
+    <div class="periodos filtro-stock">${NIVELES.map(([k, n]) => `<button type="button" data-a="filtroStock" data-v="${k}" aria-pressed="${filtroStock === k}">${n} (${cuenta(k)})</button>`).join('')}</div>
+    ${ps.length ? `<table class="tabla"><thead><tr><th>Bebida</th><th class="num">Precio</th><th class="num">Quedan</th></tr></thead><tbody>
+      ${ps.map(p => `<tr class="clic" data-a="editar" data-v="${p.id}"><td>${Fotos.img(p, 'ft mini')}<b>${esc(p.nombre)}</b>${!p.activo ? ' <span class="chip mal">archivado</span>' : ''}${!p.en_tienda ? ' <span class="chip">no sale en la web</span>' : ''}<br><small class="dim">${esc(p.codigo || 'sin código')}</small></td>
+        <td class="num">${S(p.precio)}</td><td class="num" style="font-weight:700;color:${!p.activo ? 'inherit' : nivel(p) === 'acabo' ? 'var(--mal)' : nivel(p) === 'poco' ? 'var(--nar-t)' : 'inherit'}">${quedan(p)}${p.reservado ? `<br><small class="dim">+${p.reservado} apartado</small>` : ''}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="vacio"><span class="ic">📦</span>${!D.productos.length ? 'Todavía no hay bebidas.' : vacioF && !filtroProd ? vacioF : 'No hay bebidas con ese nombre.'}</div>`}
   </div></div>`;
 }
 function codigoLlegada(c) {
@@ -753,17 +768,21 @@ function pasoGrande(id, val) {
     <div class="rapidos"><button type="button" data-a="mas" data-v="6">+6</button><button type="button" data-a="mas" data-v="12">+12</button><button type="button" data-a="mas" data-v="15">+15</button><button type="button" data-a="mas" data-v="24">+24</button></div>`;
 }
 function fLlegada(p) {
+  fotoCambio = undefined;
   hoja('llegada', `<h3>${esc(p.nombre)}</h3><p class="sub">Código ${esc(p.codigo || '—')} · Hay ahora <b>${p.stock}</b></p>
     <label class="et">¿Cuántos llegaron?</label>${pasoGrande('hCant', 1)}
     <label class="et" for="hPrecio">Precio de venta (S/)</label><input class="in" id="hPrecio" type="number" inputmode="decimal" step="0.10" min="0" value="${Number(p.precio).toFixed(2)}">
+    ${bloqueFoto(Fotos.src(p.id, p.foto_v))}
     <div class="err" id="hErr"></div>
     <div class="pie"><button class="bt pri grande" data-a="guardarLlegada" data-v="${p.id}">Guardar</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
 }
 function fNuevo(codigo) {
+  fotoCambio = undefined;
   hoja('nuevo', `<h3>Bebida nueva</h3><p class="sub">${codigo ? 'Código <b>' + esc(codigo) + '</b>. Ponle nombre y precio: la próxima vez saldrá sola.' : 'Para lo que no tiene código (hielo, vasos…).'}</p>
     <label class="et" for="hNom">Nombre</label><input class="in" id="hNom" maxlength="80" placeholder="Ej. Inca Kola 500 ml" autocomplete="off">
     <label class="et" for="hPrecio">Precio de venta (S/)</label><input class="in" id="hPrecio" type="number" inputmode="decimal" step="0.10" min="0" placeholder="0.00">
     <label class="et">¿Cuántos llegaron?</label>${pasoGrande('hCant', 1)}
+    ${bloqueFoto(null)}
     <div class="err" id="hErr"></div>
     <div class="pie"><button class="bt pri grande" data-a="guardarNuevo" data-v="${esc(codigo || '')}">Guardar</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
   setTimeout(() => $('#hNom') && $('#hNom').focus(), 50);
@@ -771,20 +790,22 @@ function fNuevo(codigo) {
 async function guardarLlegada(id, codigo) {
   const cant = parseInt($('#hCant').value, 10), precio = $('#hPrecio').value;
   if (!(cant >= 1)) { $('#hErr').textContent = 'Escribe cuántos llegaron.'; return; }
-  const d = id ? { producto_id: id, cantidad: cant, precio } : { codigo, nombre: $('#hNom').value.trim(), precio, cantidad: cant };
+  const d = id ? { producto_id: id, cantidad: cant, precio } : { codigo, nombre: $('#hNom').value.trim(), precio, cantidad: cant, foto: fotoCambio || '' };
   if (!id && d.nombre.length < 2) { $('#hErr').textContent = 'Escribe el nombre.'; return; }
   if (!id && precio === '') { $('#hErr').textContent = 'Escribe el precio de venta.'; return; }
   await ocupado(async () => {
     await api('llegada', d);
+    if (id && fotoCambio !== undefined) await guardarFoto(id);
     const nom = id ? prod(id).nombre : d.nombre;
     cerrar(); pintar(); toast(`📦 +${cant} ${nom}`, true); sonar(880); DBD('fresco', '¡Mercadería fresquita! 📦');
     if (seguirEscaneando) setTimeout(() => escanear(codigoLlegada, 'Escanea la siguiente bebida', true), 500);
   }, '#hErr');
 }
 function fEditar(id) {
-  const p = prod(id);
+  const p = prod(id); fotoCambio = undefined;
   hoja('editar', `<h3>Editar bebida</h3>
     <label class="et" for="eNom">Nombre</label><input class="in" id="eNom" maxlength="80" value="${esc(p.nombre)}">
+    ${bloqueFoto(Fotos.src(p.id, p.foto_v))}
     <div class="bts dos"><div><label class="et" for="ePrecio">Precio (S/)</label><input class="in" id="ePrecio" type="number" step="0.10" min="0" inputmode="decimal" value="${Number(p.precio).toFixed(2)}"></div>
       <div><label class="et" for="eStock">Stock real</label><input class="in" id="eStock" type="number" min="0" inputmode="numeric" value="${p.stock}"></div></div>
     <label class="et" for="eCod">Código de barras</label><div class="buscar" style="margin:0"><input class="in" id="eCod" value="${esc(p.codigo || '')}" placeholder="Sin código"><button class="bt" data-a="escCodigoEditar">📷</button></div>
@@ -793,10 +814,51 @@ function fEditar(id) {
     <div class="err" id="hErr"></div>
     <div class="pie"><button class="bt pri grande" data-a="guardarEditar" data-v="${p.id}">Guardar</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
 }
+// ─────────── foto del producto ───────────
+let fotoCambio;   // undefined = sin cambios · '' = quitar · data URL = nueva
+let fotoOriginal = null, fotoMejor = null;   // para «Mejorar foto» y volver a la original
+function bloqueFoto(actual) {
+  return `<label class="et">Foto <span class="dim" style="font-weight:500">(opcional)</span></label>
+    <div class="foto-in"><img id="hFotoVer" alt="Foto de la bebida" ${actual ? `src="${actual}"` : 'hidden'}>
+      <label class="bt">📷 ${actual ? 'Cambiar foto' : 'Tomar foto'}<input type="file" id="hFoto" accept="image/*" class="oculto"></label>
+      <button type="button" class="bt" id="hFotoQuitar" data-a="quitarFoto" ${actual ? '' : 'hidden'}>Quitar</button>
+      <button type="button" class="bt mejorar" id="hFotoMejorar" data-a="mejorarFoto" hidden>✨ Mejorar foto</button></div>`;
+}
+async function elegirFoto(file) {
+  const err = $('#hErr'); if (err) err.textContent = '';
+  try {
+    const d = await Fotos.preparar(file); fotoCambio = fotoOriginal = d; fotoMejor = null;
+    verFoto(d);
+    const q = $('#hFotoQuitar'); if (q) q.hidden = false;
+    const m = $('#hFotoMejorar'); if (m) { m.hidden = false; m.textContent = '✨ Mejorar foto'; }
+    const lb = $('#hFoto') && $('#hFoto').parentElement; if (lb && lb.firstChild.nodeType === 3) lb.firstChild.textContent = '📷 Cambiar foto';
+  } catch (e) { if (err) err.textContent = e.message; else toast(e.message); }
+}
+function verFoto(d) { const v = $('#hFotoVer'); if (v) { v.src = d; v.hidden = false; } }
+async function mejorarFoto() {
+  const m = $('#hFotoMejorar'); if (!fotoOriginal || !m) return;
+  if (fotoCambio === fotoMejor && fotoMejor) { fotoCambio = fotoOriginal; verFoto(fotoOriginal); m.textContent = '✨ Mejorar foto'; return; }
+  m.disabled = true; m.textContent = 'Mejorando…';
+  try { fotoMejor = fotoMejor || await Fotos.mejorar(fotoOriginal); fotoCambio = fotoMejor; verFoto(fotoMejor); m.textContent = '↩️ Ver la original'; toast('✨ Foto mejorada', true); }
+  catch (e) { m.textContent = '✨ Mejorar foto'; toast(e.message); }
+  finally { m.disabled = false; }
+}
+function quitarFoto() {
+  fotoCambio = ''; fotoOriginal = fotoMejor = null;
+  const mj = $('#hFotoMejorar'); if (mj) mj.hidden = true;
+  const v = $('#hFotoVer'); if (v) { v.removeAttribute('src'); v.hidden = true; }
+  const q = $('#hFotoQuitar'); if (q) q.hidden = true;
+}
+async function guardarFoto(id) {
+  await api('foto', { id, foto: fotoCambio || '' });
+  const p = prod(id); if (p) Fotos.guardar(id, p.foto_v, fotoCambio || null);   // ya queda guardada en el celular
+  fotoCambio = undefined;
+}
 async function guardarEditar(id) {
   await ocupado(async () => {
     await api('producto', { id, nombre: $('#eNom').value, precio: $('#ePrecio').value, stock: $('#eStock').value, codigo: $('#eCod').value,
       en_tienda: $('#eWeb').checked, activo: !$('#eAct').checked });
+    if (fotoCambio !== undefined) await guardarFoto(id);
     cerrar(); pintar(); toast('Guardado', true);
   }, '#hErr');
 }
@@ -1102,6 +1164,9 @@ document.addEventListener('click', async e => {
     case 'quitarQr': if (confirm('¿Quitar la foto del QR?')) await ocupado(async () => { await api('config', { yape_qr: null }); localStorage.removeItem('bdr_qr'); pintar(); }); break;
     case 'compartirTienda': compartirTienda(); break;
     case 'publicidad': abrirPublicidad(); break;
+    case 'quitarFoto': quitarFoto(); break;
+    case 'mejorarFoto': mejorarFoto(); break;
+    case 'filtroStock': filtroStock = v; pintar(); break;
     case 'publiCompartir': publiCompartir(v); break;
     case 'publiGuardar': publiGuardar(v); break;
     case 'guardarVend': await ocupado(async () => { await api('config', { vendedores: $('#cVend').value.split(',').map(x => x.trim()).filter(Boolean) }); pintar(); toast('Guardado', true); }); break;
@@ -1111,6 +1176,7 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'hFoto' && e.target.files[0]) await elegirFoto(e.target.files[0]);
   if (e.target.id === 'qrFile' && e.target.files[0]) { try { await subirQr(e.target.files[0]); } catch (er) { toast(er.message); } }
   if (e.target.id === 'cAbierta') await ocupado(async () => { await api('config', { tienda_abierta: e.target.checked }); pintar(); toast(e.target.checked ? 'La web recibe pedidos' : 'La web ya no recibe pedidos', true); });
 });
