@@ -101,6 +101,13 @@ label.et{display:block;font-weight:700;font-size:14px;color:var(--tx2);margin:12
 /* ── vender ── */
 .vender{display:grid;gap:14px}
 .compartir-g{margin-bottom:12px;background:linear-gradient(90deg,#C9F75E,#7FD11F);border-color:#3F7A0C;color:#063B5C}
+.comp2{margin-bottom:12px}.comp2 .bt{margin:0}
+.publi-g{background:linear-gradient(90deg,#FFD24A,#FF9A1A);border-color:#B85A00;color:#3A1A00}
+.publis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:12px 0}
+.publi{background:#F2F8FB;border:1px solid #D5E6EE;border-radius:16px;padding:10px;display:grid;gap:8px;align-content:start}
+.publi .pv{display:grid;place-items:center;background:#0A2E44;border-radius:10px;overflow:hidden;aspect-ratio:9/16;margin:0 auto;width:min(100%,203px)}
+.publi .pv.post{aspect-ratio:1;width:min(100%,300px)}.publi .pv img,.publi .pv video{width:100%;height:100%;object-fit:contain;display:block}.publi .pv .dim{color:#B8D7E6}
+.publi b{font-size:16px;text-align:center}
 .prods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .prod{position:relative;text-align:left;border:2px solid var(--borde);background:#fff;border-radius:16px;padding:12px;min-height:104px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--sombra)}
 .prod:active{transform:scale(.97)}
@@ -592,7 +599,7 @@ function vVender() {
     .sort((a, b) => b.vendidos - a.vendidos || a.nombre.localeCompare(b.nombre));
   return `<div class="titulo"><h2>Vender</h2></div>
   <div class="vender"><div>
-    <button class="bt ancho compartir-g" data-a="compartirTienda">📤 Compartir la tienda con tus clientes</button>
+    <div class="bts dos comp2"><button class="bt compartir-g" data-a="compartirTienda">📤 Compartir tienda</button><button class="bt publi-g" data-a="publicidad">📣 Publicidad</button></div>
     <div class="buscar"><input class="in" id="fBuscar" type="search" placeholder="🔍 Buscar bebida…" value="${esc(filtro)}" autocomplete="off"></div>
     ${ps.length ? `<div class="prods">${ps.map(tarjeta).join('')}</div>` : `<div class="vacio"><span class="ic">🥤</span>${D.productos.length ? 'No hay bebidas con ese nombre.' : 'Todavía no hay bebidas. Regístralas en <b>📦 Llegó mercadería</b>.'}</div>`}
     ${ventasHoy()}
@@ -946,7 +953,8 @@ function vAjustes() {
       <label class="et" for="cNota">Aviso para los clientes (horario, delivery…)</label><textarea class="in" id="cNota" rows="3" maxlength="200" placeholder="Ej. Delivery gratis en la zona. Atendemos de 9 a.m. a 10 p.m.">${esc(c.tienda_nota)}</textarea>
       <button class="bt pri ancho" style="margin-top:10px" data-a="guardarNota">Guardar aviso</button>
       <div class="yape-num" style="background:#E3F1F6;margin-top:14px;word-break:break-all;font-size:14px">${esc(url)}</div>
-      <div class="bts dos"><button class="bt" data-a="compartirTienda">📤 Compartir tienda</button><a class="bt" href="./" target="_blank" rel="noopener">🌐 Abrir</a></div></div>
+      <div class="bts dos"><button class="bt" data-a="compartirTienda">📤 Compartir tienda</button><a class="bt" href="./" target="_blank" rel="noopener">🌐 Abrir</a></div>
+      <button class="bt publi-g ancho" style="margin-top:10px" data-a="publicidad">📣 Publicidad para WhatsApp y redes</button></div>
     <div class="card"><h3 style="font-size:17px">👥 Quiénes venden</h3>
       <p class="dim" style="margin:6px 0">En este celular vende: <b>${esc(D.quien)}</b></p>
       <div class="bts">${c.vendedores.map(n => `<button class="bt ${n === D.quien ? 'pri' : ''}" data-a="soyAjuste" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
@@ -1086,6 +1094,9 @@ document.addEventListener('click', async e => {
     case 'guardarNota': await ocupado(async () => { await api('config', { tienda_nota: $('#cNota').value }); pintar(); toast('Aviso guardado', true); }); break;
     case 'quitarQr': if (confirm('¿Quitar la foto del QR?')) await ocupado(async () => { await api('config', { yape_qr: null }); localStorage.removeItem('bdr_qr'); pintar(); }); break;
     case 'compartirTienda': compartirTienda(); break;
+    case 'publicidad': abrirPublicidad(); break;
+    case 'publiCompartir': publiCompartir(v); break;
+    case 'publiGuardar': publiGuardar(v); break;
     case 'guardarVend': await ocupado(async () => { await api('config', { vendedores: $('#cVend').value.split(',').map(x => x.trim()).filter(Boolean) }); pintar(); toast('Guardado', true); }); break;
     case 'cambiarPin': await ocupado(async () => { await api('pin', { actual: $('#pinAct').value, nuevo: $('#pinNue').value }); pintar(); toast('🔒 PIN cambiado. Avísales a los demás.', true); }); break;
     case 'salir': if (confirm('¿Salir? Para volver a entrar pedirá el PIN.')) { try { await api('salir'); } catch { } salirLocal(); } break;
@@ -1114,6 +1125,113 @@ async function compartirQr() {
   compartir({ text: txt });
 }
 // Manda la tienda a los clientes: imagen del pingüino + mensaje + enlace, directo a WhatsApp u otra app del celular
+/* ---------- Publicidad: imágenes con QR y enlace de la tienda ---------- */
+const PUBLI = [
+  { id: 'estado', nom: 'Estado de WhatsApp', w: 1080, h: 1920 },
+  { id: 'post', nom: 'Para publicar en redes', w: 1080, h: 1080 },
+  { id: 'precios', nom: 'Lista de precios', w: 1080, h: 1920 },
+];
+const urlTienda = () => new URL('./', location.href).href;
+const textoPubli = () => `🐧🧊 ¡Bebidas heladas en BEBIDRIAN!\nNo te quedes sin vida, refréscate con estas bebidas 🥤\nPide aquí y paga con Yape 👇\n${urlTienda()}`;
+const imgs = {};
+const cargarImg = src => imgs[src] || (imgs[src] = new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; }));
+async function dibujarPubli(tipo) {
+  try { await Promise.all([document.fonts.load('800 80px Sora'), document.fonts.load('700 40px Inter'), document.fonts.load('600 40px Inter')]); } catch { }
+  const [logo, qr] = await Promise.all([cargarImg('publi-logo.png'), cargarImg('qr-tienda.png')]);
+  const t = PUBLI.find(x => x.id === tipo), W = t.w, H = t.h;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const f = g.createLinearGradient(0, 0, W * .5, H); f.addColorStop(0, '#16B8D8'); f.addColorStop(.5, '#063B5C'); f.addColorStop(1, '#0A3A3A'); g.fillStyle = f; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.08)';
+  for (const [x, y, r] of [[90, 150, 60], [990, 260, 90], [130, H - 420, 110], [1000, H - 170, 70], [560, 50, 36]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  const txt = (s, x, y, font, color, align = 'center', sombra = true) => {
+    g.font = font; g.textAlign = align; g.textBaseline = 'alphabetic';
+    if (sombra) { g.fillStyle = 'rgba(0,20,40,.45)'; g.fillText(s, x + 3, y + 4); }
+    g.fillStyle = color; g.fillText(s, x, y);
+  };
+  const caja = (x, y, w, h, r, color) => { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const tarjetaQR = (cx, y, lado, letra) => {
+    const w = lado + 60, h = lado + 60 + letra * 1.9;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 24; g.shadowOffsetY = 8; caja(cx - w / 2, y, w, h, 28, '#fff'); g.restore();
+    g.imageSmoothingEnabled = false; g.drawImage(qr, cx - lado / 2, y + 30, lado, lado); g.imageSmoothingEnabled = true;
+    txt('Escanea para pedir', cx, y + lado + 30 + letra * 1.35, `700 ${letra}px Inter, sans-serif`, '#063B5C', 'center', false);
+    return y + h;
+  };
+  const corto = urlTienda().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const lw = w => [w, w * logo.height / logo.width];
+  if (tipo === 'estado') {
+    const [w, h] = lw(780); g.drawImage(logo, (W - w) / 2, 60, w, h);
+    txt('¡Pide tus bebidas heladas!', W / 2, 1110, '800 62px Sora, sans-serif', '#fff');
+    txt('Elige en la tienda y paga con Yape 💜', W / 2, 1180, '700 44px Inter, sans-serif', '#C9F75E');
+    tarjetaQR(W / 2, 1240, 420, 36);
+    txt(corto, W / 2, 1860, '600 36px Inter, sans-serif', '#fff');
+  } else if (tipo === 'post') {
+    const [w, h] = lw(500); g.drawImage(logo, 30, (H - h) / 2 - 20, w, h);
+    const cx = 800;
+    txt('¡Bebidas', cx, 200, '800 84px Sora, sans-serif', '#fff'); txt('heladas!', cx, 290, '800 84px Sora, sans-serif', '#fff');
+    txt('Pide y paga', cx, 370, '700 46px Inter, sans-serif', '#C9F75E'); txt('con Yape 💜', cx, 426, '700 46px Inter, sans-serif', '#C9F75E');
+    tarjetaQR(cx, 480, 320, 30);
+    txt(corto, W / 2, 1045, '600 32px Inter, sans-serif', '#fff');
+  } else {
+    const [w, h] = lw(420); g.drawImage(logo, (W - w) / 2, 30, w, h);
+    txt('Lista de precios', W / 2, 630, '800 76px Sora, sans-serif', '#fff');
+    const ps = D.productos.filter(p => p.activo && p.en_tienda).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    const max = 10, filas = ps.slice(0, max), alto = 68;
+    const extra = ps.length > max ? 1 : 0, ph = Math.max(1, filas.length + extra) * alto + 40;
+    const lado = 340, bloque = ph + 40 + lado + 60 + 57 + 70, y0 = 670 + Math.max(0, (1230 - bloque) / 2);
+    caja(60, y0, W - 120, ph, 30, '#fff');
+    g.textBaseline = 'alphabetic';
+    if (!filas.length) txt('Pronto más bebidas 🥤', W / 2, y0 + 64, '600 40px Inter, sans-serif', '#063B5C', 'center', false);
+    filas.forEach((p, i) => {
+      const y = y0 + 20 + i * alto + 46;
+      const precio = 'S/ ' + Number(p.precio).toFixed(2);
+      g.font = '800 44px Sora, sans-serif'; const pw = g.measureText(precio).width;
+      g.font = '600 40px Inter, sans-serif'; let n = p.nombre; const maxN = W - 120 - 80 - pw - 40;
+      if (g.measureText(n).width > maxN) { while (n.length > 1 && g.measureText(n + '…').width > maxN) n = n.slice(0, -1); n += '…'; }
+      txt(n, 100, y, '600 40px Inter, sans-serif', '#0B2233', 'left', false);
+      txt(precio, W - 100, y, '800 44px Sora, sans-serif', '#E8590C', 'right', false);
+      if (i < filas.length - 1 || extra) { g.fillStyle = '#E3EEF3'; g.fillRect(100, y + 20, W - 200, 2); }
+    });
+    if (extra) txt(`…y ${ps.length - max} más en la tienda`, W / 2, y0 + 20 + filas.length * alto + 46, '700 36px Inter, sans-serif', '#0B6E9E', 'center', false);
+    const fin = tarjetaQR(W / 2, y0 + ph + 40, lado, 30);
+    txt(corto, W / 2, Math.min(fin + 60, 1880), '600 34px Inter, sans-serif', '#fff');
+  }
+  return c;
+}
+async function publiArchivo(tipo) {
+  if (tipo === 'video') { const r = await fetch('publi-video.mp4'); if (!r.ok) throw new Error('video'); return new File([await r.blob()], 'bebidrian-video.mp4', { type: 'video/mp4' }); }
+  const c = await dibujarPubli(tipo), b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+  return new File([b], `bebidrian-${tipo}.jpg`, { type: 'image/jpeg' });
+}
+async function abrirPublicidad() {
+  hoja('publi', `<h3>📣 Publicidad</h3><p class="dim" style="margin:0">Comparte un video o una imagen en tu estado de WhatsApp, Facebook o donde quieras. Lleva el QR y el enlace de tu tienda para que te pidan.</p>
+    <div class="publis"><div class="publi"><div class="pv"><video src="publi-video.mp4" poster="publi-video.jpg" muted loop playsinline autoplay preload="metadata"></video></div><b>🎬 Video con Debidrian</b>
+      <div class="bts dos"><button class="bt publi-g" data-a="publiCompartir" data-v="video">📤 Compartir</button><button class="bt" data-a="publiGuardar" data-v="video">⬇️ Guardar</button></div></div>${PUBLI.map(t => `<div class="publi"><div class="pv ${t.id}" id="pv-${t.id}"><span class="dim">Preparando…</span></div><b>${t.nom}</b>
+      <div class="bts dos"><button class="bt publi-g" data-a="publiCompartir" data-v="${t.id}">📤 Compartir</button><button class="bt" data-a="publiGuardar" data-v="${t.id}">⬇️ Guardar</button></div></div>`).join('')}</div>
+    <div class="pie"><button class="bt" data-a="cerrar">Cerrar</button></div>`);
+  for (const t of PUBLI) {
+    let src = null; try { src = (await dibujarPubli(t.id)).toDataURL('image/jpeg', .8); } catch { }
+    const pv = $('#pv-' + t.id); if (!pv) return;
+    pv.innerHTML = src ? `<img alt="${t.nom}" src="${src}">` : '<span class="dim">No se pudo preparar</span>';
+  }
+}
+async function publiCompartir(tipo) {
+  const texto = textoPubli();
+  try {
+    const f = await publiArchivo(tipo);
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: texto }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  publiGuardar(tipo);
+}
+async function publiGuardar(tipo) {
+  try {
+    const f = await publiArchivo(tipo), a = document.createElement('a');
+    a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    try { await navigator.clipboard.writeText(textoPubli()); } catch { }
+    toast((tipo === 'video' ? '⬇️ Video guardado' : '⬇️ Imagen guardada') + '. El enlace de tu tienda quedó copiado para pegarlo', true);
+  } catch { toast('No se pudo preparar la imagen. Revisa tu internet e intenta otra vez.'); }
+}
+
 async function compartirTienda() {
   const url = new URL('./', location.href).href;
   const txt = `🐧🧊 ¡Pide tus bebidas heladas en BEBIDRIAN!\nNo te quedes sin vida, refréscate con estas bebidas 🥤\nElige, pide y paga con Yape aquí 👇\n${url}`;
