@@ -486,6 +486,7 @@ svg text{font-family:Inter,sans-serif}
 
 
 
+<script src="debidrian.js"></script>
 <script>
 'use strict';
 const API = 'https://ylwqztypjilecjwywawd.supabase.co/rest/v1/rpc/';
@@ -547,7 +548,14 @@ async function tecla(k) {
 function salirLocal() { llave = null; localStorage.removeItem('bdr_llave'); D = null; mostrarIngreso(); }
 
 // ─────────── navegación ───────────
-function entrarApp() { $('#ingreso').classList.add('oculto'); $('#app').classList.remove('oculto'); ir(PC.matches ? 'resultados' : 'vender'); }
+const DBD = (g, t) => window.Debidrian && Debidrian.gesto(g, t);
+function entrarApp() {
+  $('#ingreso').classList.add('oculto'); $('#app').classList.remove('oculto'); ir(PC.matches ? 'resultados' : 'vender');
+  if (window.Debidrian) {
+    Debidrian.iniciar({ frases: [['saluda', '¡Hola! Soy <b>Debidrian</b> 🐧 ¡A vender!'], ['toma', 'Glu glu… ¡bien heladita! 🥤'], ['fresco', '¡Ahhh, qué refrescante! 🧊'], ['guino', 'Hoy se vende bonito 😉']] });
+    setTimeout(() => DBD('saluda', `¡Hola, <b>${esc(D.quien)}</b>! Soy Debidrian 🐧`), 600);
+  }
+}
 function ir(v) {
   if (v === 'inicio') v = PC.matches ? 'resultados' : 'vender';
   vista = v;
@@ -569,7 +577,7 @@ function pintar() {
 function pintarGlobos() {
   const n = D.pendientes.length, g = $('#gPed');
   g.textContent = n; g.classList.toggle('oculto', !n);
-  if (yaPedidos !== null && n > yaPedidos) { toast('🛵 ¡Llegó un pedido de la página web!', true); navigator.vibrate && navigator.vibrate([200, 100, 200]); sonar(660); }
+  if (yaPedidos !== null && n > yaPedidos) { toast('🛵 ¡Llegó un pedido de la página web!', true); DBD('celebra', '¡Llegó un pedido! 🛵'); navigator.vibrate && navigator.vibrate([200, 100, 200]); sonar(660); }
   yaPedidos = n;
 }
 
@@ -612,6 +620,7 @@ function pintarCarrito() {
   const pc = $('#carroPc');
   if (pc) pc.innerHTML = `<h3 style="font-size:18px;margin-bottom:6px">🛒 Esta venta</h3>${carro.size ? lineasCarro() + `<div class="total-g" style="font-size:32px;margin-top:12px">${S(totalCarro())}</div>
     <div class="bts"><button class="bt nar grande" data-a="cobrar">Vender</button><button class="bt" data-a="vaciar">Vaciar</button></div>` : '<div class="dim">Toca las bebidas para agregarlas.</div>'}`;
+  if (window.Debidrian) Debidrian.abajo(PC.matches ? 20 : (vista === 'vender' && carro.size ? 160 : 84));
   if (vista !== 'vender' || !carro.size || PC.matches) return;
   const n = unidCarro(), el = document.createElement('div');
   el.className = 'carrito';
@@ -689,6 +698,7 @@ async function vender(pago) {
       lineas: [...carro].map(([id, cantidad]) => ({ id, cantidad })) });
     carro.clear(); filtro = ''; cerrar(); pintar();
     toast(pago === 'fiado' ? `📒 Fiado anotado a ${fiadoA}: ${S(t)}` : `✅ Vendido ${S(t)}`, true); sonar(880);
+    if (pago === 'fiado') DBD('guino', 'Anotado en fiados 📒'); else DBD('celebra', '¡Vendido! 🎉');
   });
 }
 function verVenta(id) {
@@ -752,7 +762,7 @@ async function guardarLlegada(id, codigo) {
   await ocupado(async () => {
     await api('llegada', d);
     const nom = id ? prod(id).nombre : d.nombre;
-    cerrar(); pintar(); toast(`📦 +${cant} ${nom}`, true); sonar(880);
+    cerrar(); pintar(); toast(`📦 +${cant} ${nom}`, true); sonar(880); DBD('fresco', '¡Mercadería fresquita! 📦');
     if (seguirEscaneando) setTimeout(() => escanear(codigoLlegada, 'Escanea la siguiente bebida', true), 500);
   }, '#hErr');
 }
@@ -1062,7 +1072,7 @@ document.addEventListener('click', async e => {
     case 'guardarEditar': guardarEditar(+v); break;
     case 'recargar': await ocupado(async () => { await api('estado'); pintar(); }); break;
     case 'entregar': fEntregar(+v); break;
-    case 'confirmarEntrega': { const id = +$('#hoja').dataset.id; await ocupado(async () => { await api('entregar', { id, pago: v }); cerrar(); pintar(); toast('✅ Pedido #' + id + ' entregado', true); sonar(880); }, '#hErr'); break; }
+    case 'confirmarEntrega': { const id = +$('#hoja').dataset.id; await ocupado(async () => { await api('entregar', { id, pago: v }); cerrar(); pintar(); toast('✅ Pedido #' + id + ' entregado', true); sonar(880); DBD('toma', '¡Pedido entregado! 🥤'); }, '#hErr'); break; }
     case 'cancelarPedido': if (confirm('¿Cancelar el pedido #' + v + '? Si ya te yapeó, devuélvele el dinero.')) await ocupado(async () => { await api('cancelar', { id: +v }); pintar(); toast('Pedido cancelado'); }); break;
     case 'verPersona': verPersona(+v); break;
     case 'editarPersona': editarPersona(+v); break;

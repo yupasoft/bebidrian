@@ -1,6 +1,6 @@
 // BEBIDRIAN: guarda la app para abrir rápido y sin internet; siempre pregunta si hay versión nueva.
-const V = 'bebidrian-v4';
-const PROPIOS = ['./', 'index.html', 'app.html', 'app.webmanifest', 'icono.svg', 'icono-180.png', 'icono-192.png', 'icono-512.png', 'compartir.jpg'];
+const V = 'bebidrian-v5';
+const PROPIOS = ['./', 'index.html', 'app.html', 'app.webmanifest', 'icono.svg', 'icono-180.png', 'icono-192.png', 'icono-512.png', 'compartir.jpg', 'debidrian.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(PROPIOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('bebidrian-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

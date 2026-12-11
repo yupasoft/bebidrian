@@ -207,6 +207,7 @@ footer{text-align:center;color:var(--tx2);font-size:13px;padding:20px}
 <div id="barra" class="barra-pedido oculto"><div><b id="bTot"></b><span id="bCant"></span></div><button class="bt pri" data-a="verPedido">Ver mi pedido</button></div>
 <div id="velo" class="oculto"><div id="hoja" role="dialog" aria-modal="true"></div></div>
 
+<script src="debidrian.js"></script>
 <script>
 'use strict';
 const API = 'https://ylwqztypjilecjwywawd.supabase.co/rest/v1/rpc/';
@@ -245,6 +246,7 @@ function pintar() {
   }).join('') : `<div class="vacio" style="grid-column:1/-1">${T.productos.length ? 'No encontramos esa bebida.' : 'Pronto tendremos bebidas aquí.'}</div>`;
   const n = [...carro.values()].reduce((a, b) => a + b, 0);
   $('#barra').classList.toggle('oculto', !n);
+  if (window.Debidrian) Debidrian.abajo(n ? 92 : 16);
   $('#bTot').textContent = S(total()); $('#bCant').textContent = n + (n === 1 ? ' bebida' : ' bebidas');
 }
 const prod = id => T.productos.find(p => p.id === id);
@@ -252,6 +254,7 @@ const total = () => [...carro].reduce((a, [id, c]) => a + (prod(id) ? prod(id).p
 function cambiar(id, d) {
   const p = prod(id); if (!p) return;
   const c = Math.min(p.disponible, Math.max(0, (carro.get(id) || 0) + d));
+  if (d > 0 && !carro.size && window.Debidrian) Debidrian.gesto('toma', 'Glu glu… ¡buena elección! 🥤');
   if (c) carro.set(id, c); else carro.delete(id);
   pintar(); if ($('#hoja').dataset.h === 'pedido') { if (carro.size) verPedido(); else cerrar(); }
 }
@@ -280,7 +283,7 @@ async function pedir() {
     localStorage.setItem('bdr_cliente', JSON.stringify({ nombre: d.nombre, celular: d.celular, direccion: d.direccion }));
     const mios = JSON.parse(localStorage.getItem('bdr_mios') || '[]'); mios.unshift({ id: r.id, cel: d.celular, total: r.total, f: Date.now() }); localStorage.setItem('bdr_mios', JSON.stringify(mios.slice(0, 5)));
     const detalle = [...carro].map(([id, c]) => c + ' ' + prod(id).nombre).join(', ');
-    carro.clear(); pagar(r.id, r.total, detalle); cargar();
+    carro.clear(); pagar(r.id, r.total, detalle); cargar(); graciasPend = true;
   } catch (e) { $('#err').textContent = e.message; b.disabled = false; b.textContent = 'Hacer pedido y pagar con Yape'; }
 }
 function pagar(id, tot, detalle) {
@@ -301,7 +304,8 @@ async function pintarMios() {
   $('#mios').innerHTML = `<h3 style="font-size:18px">Mis pedidos</h3>` + mios.map((m, i) => est[i].estado ? `<div class="mio"><span><b>Pedido #${m.id}</b> · ${S(m.total)}</span><span class="chip ${est[i].estado}">${NOM[est[i].estado]}</span></div>` : '').join('');
 }
 function hoja(n, html) { const h = $('#hoja'); h.dataset.h = n; h.innerHTML = html; $('#velo').classList.remove('oculto'); }
-function cerrar() { $('#velo').classList.add('oculto'); $('#hoja').dataset.h = ''; }
+let graciasPend = false;
+function cerrar() { $('#velo').classList.add('oculto'); $('#hoja').dataset.h = ''; if (graciasPend && window.Debidrian) { graciasPend = false; setTimeout(() => Debidrian.gesto('guino', '¡Gracias por tu pedido! Ya te lo llevamos 😉'), 250); } }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, v = +b.dataset.v;
@@ -315,6 +319,7 @@ document.addEventListener('click', async e => {
 $('#velo').addEventListener('click', e => { if (e.target.id === 'velo') cerrar(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
 $('#buscar').addEventListener('input', e => { filtro = e.target.value; pintar(); });
+if (window.Debidrian) { Debidrian.iniciar({ frases: [['saluda', '¡Hola! Soy <b>Debidrian</b> 🐧'], ['toma', 'Glu glu… ¡bien heladita! 🥤'], ['fresco', '¡Ahhh, qué refrescante! 🧊'], ['guino', 'Pide la tuya, te espero 😉']] }); setTimeout(() => Debidrian.gesto('saluda', '¡Hola! Soy <b>Debidrian</b> 🐧 Elige tus bebidas heladas'), 900); }
 cargar();
 setInterval(() => { if (document.visibilityState === 'visible' && $('#velo').classList.contains('oculto')) cargar(); }, 60000);
 </script>
