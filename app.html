@@ -143,6 +143,9 @@ label.et{display:block;font-weight:700;font-size:14px;color:var(--tx2);margin:12
 #hoja{width:100%;max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:sube .18s ease-out}
 @keyframes sube{from{transform:translateY(30px);opacity:.4}}
 #hoja h3{font-size:22px;margin-bottom:4px}
+.hoja-x{position:sticky;top:-18px;z-index:2;display:flex;justify-content:flex-end;margin:-18px -16px -40px;padding:8px 8px 0;pointer-events:none}
+.hoja-x button{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:#E3EEF3;color:#063B5C;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.barra .ib[aria-pressed=true]{background:#fff;color:#063B5C}
 #hoja .sub{color:var(--tx2);margin:0 0 12px}
 #hoja .pie{display:grid;gap:10px;margin-top:16px}
 .total-g{font:800 40px Sora,sans-serif;color:var(--az);text-align:center;margin:6px 0 10px}
@@ -474,7 +477,7 @@ svg text{font-family:Inter,sans-serif}
     <span class="yo" id="yo"></span>
     <button class="compartir-b" data-a="compartirTienda" title="Mandar la tienda a tus clientes">📤 <span>Compartir tienda</span></button>
     <button class="ib solo-cel" data-a="ir" data-v="resultados" aria-label="Resultados" title="Resultados">📊</button>
-    <button class="ib" data-a="ir" data-v="ajustes" aria-label="Ajustes" title="Ajustes">⚙️</button>
+    <button class="ib" id="bAjustes" data-a="ir" data-v="ajustes" aria-label="Ajustes" title="Ajustes" aria-pressed="false">⚙️</button>
   </header>
   <nav class="nav" id="nav">
     <button class="solo-pc" data-a="ir" data-v="resultados"><span class="ic">📊</span>Resultados</button>
@@ -564,9 +567,13 @@ function entrarApp() {
     setTimeout(() => DBD('saluda', `¡Hola, <b>${esc(D.quien)}</b>! Soy Debidrian 🐧`), 600);
   }
 }
+let vistaAntes = null;
 function ir(v) {
+  if (v === 'ajustes' && vista === 'ajustes') v = vistaAntes || 'inicio';   // tocar ⚙️ otra vez la cierra
   if (v === 'inicio') v = PC.matches ? 'resultados' : 'vender';
+  if (v === 'ajustes' && vista !== 'ajustes') vistaAntes = vista;
   vista = v;
+  const ba = $('#bAjustes'); if (ba) ba.setAttribute('aria-pressed', v === 'ajustes');
   document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
   pintar(); window.scrollTo(0, 0);
 }
@@ -1203,7 +1210,7 @@ async function publiArchivo(tipo) {
   return new File([b], `bebidrian-${tipo}.jpg`, { type: 'image/jpeg' });
 }
 async function abrirPublicidad() {
-  hoja('publi', `<h3>📣 Publicidad</h3><p class="dim" style="margin:0">Comparte un video o una imagen en tu estado de WhatsApp, Facebook o donde quieras. Lleva el QR y el enlace de tu tienda para que te pidan.</p>
+  hoja('publi', `<div class="hoja-x"><button type="button" data-a="cerrar" aria-label="Cerrar" title="Cerrar">✕</button></div><h3>📣 Publicidad</h3><p class="dim" style="margin:0">Comparte un video o una imagen en tu estado de WhatsApp, Facebook o donde quieras. Lleva el QR y el enlace de tu tienda para que te pidan.</p>
     <div class="publis"><div class="publi"><div class="pv"><video src="publi-video.mp4" poster="publi-video.jpg" muted loop playsinline autoplay preload="metadata"></video></div><b>🎬 Video con Debidrian</b>
       <div class="bts dos"><button class="bt publi-g" data-a="publiCompartir" data-v="video">📤 Compartir</button><button class="bt" data-a="publiGuardar" data-v="video">⬇️ Guardar</button></div></div>${PUBLI.map(t => `<div class="publi"><div class="pv ${t.id}" id="pv-${t.id}"><span class="dim">Preparando…</span></div><b>${t.nom}</b>
       <div class="bts dos"><button class="bt publi-g" data-a="publiCompartir" data-v="${t.id}">📤 Compartir</button><button class="bt" data-a="publiGuardar" data-v="${t.id}">⬇️ Guardar</button></div></div>`).join('')}</div>
