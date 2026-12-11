@@ -584,7 +584,7 @@ function vVender() {
   return `<div class="titulo"><h2>Vender</h2></div>
   <div class="vender"><div>
     <button class="bt ancho compartir-g" data-a="compartirTienda">📤 Compartir la tienda con tus clientes</button>
-    <div class="buscar"><input class="in" id="fBuscar" type="search" placeholder="Buscar bebida…" value="${esc(filtro)}" autocomplete="off"><button class="bt nar" data-a="escVender">📷 Escanear</button></div>
+    <div class="buscar"><input class="in" id="fBuscar" type="search" placeholder="🔍 Buscar bebida…" value="${esc(filtro)}" autocomplete="off"></div>
     ${ps.length ? `<div class="prods">${ps.map(tarjeta).join('')}</div>` : `<div class="vacio"><span class="ic">🥤</span>${D.productos.length ? 'No hay bebidas con ese nombre.' : 'Todavía no hay bebidas. Regístralas en <b>📦 Llegó mercadería</b>.'}</div>`}
     ${ventasHoy()}
   </div><aside class="carro-lista card" id="carroPc"></aside></div>`;
@@ -1003,14 +1003,6 @@ function escribirCodigo(cb) {
   $('#hoja').cb = sigue;
   setTimeout(() => $('#cCod') && $('#cCod').focus(), 50);
 }
-function codigoVender(c) {
-  const p = D.productos.find(x => x.codigo === c);
-  if (p && p.activo) { sumar(p.id); toast('➕ ' + p.nombre); return; }
-  if (p) { toast('«' + p.nombre + '» está archivada. Actívala en 📦 Llegó mercadería.'); return; }
-  hoja('noHay', `<h3>Código nuevo</h3><p class="sub">El código <b>${esc(c)}</b> todavía no está registrado.</p>
-    <div class="pie"><button class="bt pri grande" data-a="registrarAhora" data-v="${esc(c)}">Registrarla ahora</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
-}
-
 // ─────────── utilidades ───────────
 function hoja(nombre, html) { const h = $('#hoja'); h.dataset.h = nombre; h.innerHTML = html; $('#velo').classList.remove('oculto'); }
 function cerrar() { $('#velo').classList.add('oculto'); $('#hoja').innerHTML = ''; $('#hoja').dataset.h = ''; }
@@ -1054,7 +1046,6 @@ document.addEventListener('click', async e => {
     case 'vender': vender(v); break;
     case 'verVenta': verVenta(+v); break;
     case 'anular': if (confirm('¿Anular esta venta? Las bebidas vuelven al stock.')) await ocupado(async () => { await api('anular', { id: +v }); cerrar(); pintar(); toast('Venta anulada'); }); break;
-    case 'escVender': escanear(codigoVender, 'Escanea la bebida que vendes'); break;
     case 'escLlegada': escanear(codigoLlegada, 'Escanea la bebida que llegó', true); break;
     case 'escribirCodigo': seguirEscaneando = false; escribirCodigo(codigoLlegada); break;
     case 'sinCodigo': seguirEscaneando = false; fNuevo(''); break;
