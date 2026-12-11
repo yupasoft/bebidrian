@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BEBIDRIAN · Mi tienda</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#063B5C">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --az:#063B5C; --az2:#0A5580; --aq:#12B5D6; --aq-t:#0A7F99; --lima:#9BE33B; --nar:#FF7A1A; --nar-t:#C2520A;
+  --fondo:#EEF6FA; --card:#FFFFFF; --tx:#0B2233; --tx2:#4A6275; --borde:#D5E4EC;
+  --yape:#742284; --efec:#177A45; --fiado:#B26B00; --mal:#C62828;
+  --r:16px; --sombra:0 2px 10px rgba(6,59,92,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.45 Inter,system-ui,sans-serif;color:var(--tx);background:var(--fondo);-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.oculto{display:none!important}
+
+/* ── marca ── */
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.logo svg{flex:none}
+.logo b{font:800 22px/1 Sora,sans-serif;letter-spacing:.5px}
+.logo b i{font-style:normal;background:linear-gradient(90deg,#3FD0EE,#9BE33B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{font-size:12px;color:#BFE9F5;font-style:italic;margin-top:3px}
+
+/* ── ingreso ── */
+#ingreso{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(circle at 20% 10%,#12B5D6 0,transparent 45%),radial-gradient(circle at 90% 90%,#9BE33B55 0,transparent 40%),var(--az);color:#fff;text-align:center}
+#ingreso .logo{flex-direction:column;gap:8px;margin-bottom:6px}
+#ingreso .logo b{font-size:34px}
+#ingreso .lema{font-size:14px;max-width:320px;margin:0 auto 22px}
+.pin-puntos{display:flex;gap:16px;justify-content:center;margin:14px 0 18px}
+.pin-puntos span{width:20px;height:20px;border-radius:50%;border:2px solid #fff;transition:.15s}
+.pin-puntos span.lleno{background:var(--lima);border-color:var(--lima)}
+.teclado{display:grid;grid-template-columns:repeat(3,84px);gap:14px;justify-content:center}
+.teclado button{height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 28px Sora,sans-serif}
+.teclado button:active{background:rgba(255,255,255,.3)}
+.teclado .vacio{visibility:hidden}
+#ingErr{min-height:24px;color:#FFD2B5;font-weight:600;margin-top:12px}
+.quienes{display:grid;gap:12px;width:min(340px,100%);margin-top:16px}
+.quienes button{padding:18px;border-radius:14px;border:0;background:#fff;color:var(--az);font:700 20px Sora,sans-serif}
+
+/* ── estructura ── */
+#app{min-height:100%;display:flex;flex-direction:column}
+.barra{position:sticky;top:0;z-index:20;background:var(--az);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.barra .logo b{font-size:20px}
+.barra .esp{flex:1}
+.barra .yo{font-size:13px;color:#BFE9F5;text-align:right;line-height:1.2}
+.barra .yo b{display:block;color:#fff;font-size:15px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;display:grid;place-items:center}
+main{flex:1;padding:14px 14px 150px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--borde);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(6,59,92,.08)}
+.nav button{position:relative;border:0;background:none;padding:8px 2px 10px;color:var(--tx2);font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button .ic{font-size:26px;line-height:1.1}
+.nav button[aria-current=true]{color:var(--az)}
+.nav button[aria-current=true]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:4px;border-radius:0 0 4px 4px;background:var(--aq)}
+.nav .solo-pc{display:none}
+.globo{position:absolute;top:4px;left:calc(50% + 8px);min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--nar);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.titulo{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
+.titulo h2{font-size:22px}
+.titulo .esp{flex:1}
+.ayuda{color:var(--tx2);font-size:14.5px;margin:-6px 0 12px}
+
+/* ── piezas ── */
+.card{background:var(--card);border:1px solid var(--borde);border-radius:var(--r);box-shadow:var(--sombra);padding:14px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border-radius:14px;border:2px solid var(--borde);background:#fff;color:var(--az);font-weight:700;font-size:17px}
+.bt.pri{background:var(--az);border-color:var(--az);color:#fff}
+.bt.nar{background:var(--nar);border-color:var(--nar);color:#fff}
+.bt.yape{background:var(--yape);border-color:var(--yape);color:#fff}
+.bt.efec{background:var(--efec);border-color:var(--efec);color:#fff}
+.bt.fiado{background:#FFB21E;border-color:#FFB21E;color:#3A2400}
+.bt.mal{color:var(--mal);border-color:#F1C4C4}
+.bt.ancho{width:100%}
+.bt.grande{min-height:68px;font-size:20px;border-radius:18px}
+.bt:disabled{opacity:.5}
+.bts{display:grid;gap:10px}
+.bts.dos{grid-template-columns:1fr 1fr}
+.buscar{display:flex;gap:10px;margin-bottom:12px}
+.buscar input{flex:1;min-width:0}
+.in{width:100%;min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--borde);background:#fff;font-size:17px}
+.in:focus{outline:none;border-color:var(--aq)}
+label.et{display:block;font-weight:700;font-size:14px;color:var(--tx2);margin:12px 0 6px}
+.dim{color:var(--tx2)}
+.vacio{padding:26px 12px;text-align:center;color:var(--tx2)}
+.vacio .ic{font-size:40px;display:block;margin-bottom:6px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;background:#E3F1F6;color:var(--az)}
+.chip.yape{background:#F1E2F5;color:var(--yape)} .chip.efectivo{background:#DDF2E6;color:var(--efec)} .chip.fiado{background:#FFF0CF;color:#7A4A00}
+.chip.web{background:#FFE6D4;color:var(--nar-t)} .chip.whatsapp{background:#D9F6E3;color:#0E7A3A} .chip.mal{background:#FADADA;color:var(--mal)}
+
+/* ── vender ── */
+.vender{display:grid;gap:14px}
+.prods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.prod{position:relative;text-align:left;border:2px solid var(--borde);background:#fff;border-radius:16px;padding:12px;min-height:104px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--sombra)}
+.prod:active{transform:scale(.97)}
+.prod .n{font-weight:700;font-size:16px;line-height:1.25}
+.prod .p{font:800 19px Sora,sans-serif;color:var(--az);margin-top:auto}
+.prod .s{font-size:12.5px;color:var(--tx2)}
+.prod .s.mal{color:var(--mal);font-weight:700}
+.prod.en{border-color:var(--aq);background:#F0FBFE}
+.prod .cant{position:absolute;top:-8px;right:-6px;min-width:30px;height:30px;border-radius:15px;background:var(--nar);color:#fff;font:800 16px Sora,sans-serif;display:grid;place-items:center;padding:0 7px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.carrito{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:19;display:flex;align-items:center;gap:10px;background:var(--az);color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 6px 20px rgba(6,59,92,.35)}
+.carrito .res{flex:1;border:0;background:none;color:#fff;text-align:left;padding:0}
+.carrito .res b{display:block;font:800 22px Sora,sans-serif}
+.carrito .res span{font-size:13.5px;color:#BFE9F5}
+.carrito .bt{min-height:56px;font-size:19px}
+.carro-lista{display:none}
+.lin{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--borde)}
+.lin:last-child{border-bottom:0}
+.lin .n{flex:1;font-weight:600}
+.lin .n small{display:block;color:var(--tx2);font-weight:500}
+.paso{display:flex;align-items:center;gap:6px}
+.paso button{width:42px;height:42px;border-radius:12px;border:2px solid var(--borde);background:#fff;font-size:22px;font-weight:700;color:var(--az)}
+.paso b{min-width:30px;text-align:center;font:800 18px Sora,sans-serif}
+.lista .it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--borde);background:none}
+.lista .it:last-child{border-bottom:0}
+.lista .it .n{flex:1;min-width:0}
+.lista .it .n b{display:block;font-weight:700}
+.lista .it .n small{display:block;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista .it .m{font:800 17px Sora,sans-serif;white-space:nowrap}
+.anulada{opacity:.55;text-decoration:line-through}
+
+/* ── hoja (ventana) ── */
+#velo{position:fixed;inset:0;z-index:50;background:rgba(6,30,46,.55);display:flex;align-items:flex-end;justify-content:center}
+#hoja{width:100%;max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:sube .18s ease-out}
+@keyframes sube{from{transform:translateY(30px);opacity:.4}}
+#hoja h3{font-size:22px;margin-bottom:4px}
+#hoja .sub{color:var(--tx2);margin:0 0 12px}
+#hoja .pie{display:grid;gap:10px;margin-top:16px}
+.total-g{font:800 40px Sora,sans-serif;color:var(--az);text-align:center;margin:6px 0 10px}
+.total-g small{display:block;font:600 14px Inter,sans-serif;color:var(--tx2)}
+.qr{display:block;width:min(280px,80vw);margin:6px auto 10px;border-radius:14px;border:3px solid #F1E2F5}
+.yape-num{display:flex;align-items:center;justify-content:center;gap:10px;background:#F6EDF8;border-radius:14px;padding:12px;margin:6px 0}
+.yape-num b{font:800 26px Sora,sans-serif;color:var(--yape);letter-spacing:1px}
+.err{color:var(--mal);font-weight:600;min-height:22px;margin-top:8px}
+.vuelto{background:#DDF2E6;color:var(--efec);border-radius:14px;padding:12px;text-align:center;font:800 24px Sora,sans-serif;margin-top:10px}
+.rapidos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rapidos button{flex:1;min-width:64px;min-height:46px;border-radius:12px;border:2px solid var(--borde);background:#fff;font-weight:700;color:var(--az)}
+.grande-num{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0}
+.grande-num button{width:64px;height:64px;border-radius:18px;border:2px solid var(--borde);background:#fff;font:800 30px Sora,sans-serif;color:var(--az)}
+.grande-num input{width:120px;text-align:center;font:800 36px Sora,sans-serif;border:2px solid var(--borde);border-radius:16px;min-height:64px}
+.personas{max-height:38vh;overflow:auto;border:1px solid var(--borde);border-radius:14px;margin-top:8px}
+.personas button{display:flex;justify-content:space-between;width:100%;padding:14px;border:0;border-bottom:1px solid var(--borde);background:#fff;text-align:left;font-weight:600;font-size:17px}
+.personas button[aria-pressed=true]{background:#FFF0CF}
+.personas button small{color:var(--fiado);font-weight:700}
+
+/* ── pedidos y fiados ── */
+.cols{display:grid;gap:14px}
+.pedido{border-left:6px solid var(--nar)}
+.pedido .cab{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pedido .cab b{font:800 19px Sora,sans-serif}
+.pedido .cab .m{font:800 22px Sora,sans-serif;color:var(--az)}
+.pedido ul{margin:8px 0;padding-left:20px}
+.pedido .dir{background:#F3F8FB;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px}
+.pedido .bts{grid-template-columns:1fr 1fr}
+.resumen-g{background:linear-gradient(135deg,#FFB21E,#FF7A1A);color:#2A1700;border:0}
+.resumen-g b{display:block;font:800 34px Sora,sans-serif}
+.persona{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1px solid var(--borde);border-radius:14px;background:#fff;margin-bottom:8px;text-align:left;box-shadow:var(--sombra)}
+.persona .av{width:44px;height:44px;border-radius:50%;background:#FFF0CF;color:#7A4A00;display:grid;place-items:center;font:800 18px Sora,sans-serif;flex:none}
+.persona .n{flex:1;min-width:0}
+.persona .n b{display:block;font-size:17px}
+.persona .n small{color:var(--tx2)}
+.persona .m{font:800 20px Sora,sans-serif;color:var(--fiado)}
+
+/* ── llegada ── */
+.grandes{display:grid;gap:10px;margin-bottom:14px}
+.tabla{width:100%;border-collapse:collapse;font-size:15px}
+.tabla th{text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--tx2);padding:8px 6px;border-bottom:2px solid var(--borde)}
+.tabla td{padding:10px 6px;border-bottom:1px solid var(--borde)}
+.tabla tr.clic{cursor:pointer}
+.tabla tr.clic:hover{background:#F3F8FB}
+.num{text-align:right;white-space:nowrap}
+
+/* ── cámara ── */
+#cam{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}
+#cam video{flex:1;width:100%;object-fit:cover;min-height:0}
+#cam .marco{position:absolute;left:10%;right:10%;top:32%;height:22%;border:4px solid var(--lima);border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.35);pointer-events:none}
+#cam .arriba{position:absolute;top:0;left:0;right:0;padding:16px;padding-top:max(16px,env(safe-area-inset-top));color:#fff;text-align:center;font:700 19px Sora,sans-serif;text-shadow:0 1px 4px #000}
+#cam .abajo{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:#000}
+
+/* ── resultados ── */
+.periodos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.periodos button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--borde);background:#fff;font-weight:700;color:var(--az)}
+.periodos button[aria-pressed=true]{background:var(--az);border-color:var(--az);color:#fff}
+.periodos input{min-height:44px;border-radius:12px;border:2px solid var(--borde);padding:6px 10px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--borde);border-radius:var(--r);padding:14px;box-shadow:var(--sombra)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--k,var(--aq))}
+.kpi small{display:block;font-weight:700;color:var(--tx2);font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+.kpi b{display:block;font:800 26px Sora,sans-serif;color:var(--tx);margin-top:4px;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--tx2)}
+.tablero{display:grid;gap:14px}
+.tablero .card h3{font-size:16px;margin-bottom:10px}
+.dona{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.leyenda{display:grid;gap:6px;font-size:14.5px}
+.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bh{display:grid;gap:8px}
+.bh .f{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;font-size:14.5px}
+.bh .f .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh .f .b{height:16px;border-radius:8px;background:#E3F1F6;overflow:hidden}
+.bh .f .b i{display:block;height:100%;border-radius:8px;background:var(--aq)}
+.bh .f .v{font-weight:700;white-space:nowrap}
+svg text{font-family:Inter,sans-serif}
+
+/* ── toast ── */
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:80;background:#0B2233;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+#toast.bien{background:var(--efec)}
+
+/* ── computadora ── */
+@media (min-width:1000px){
+  #app{display:grid;grid-template-columns:250px 1fr;grid-template-rows:auto 1fr}
+  .barra{grid-column:1/3}
+  .barra .solo-cel{display:none}
+  .nav{position:sticky;top:64px;align-self:start;height:calc(100vh - 64px);grid-template-columns:1fr;grid-auto-rows:min-content;gap:4px;padding:14px 10px;border-top:0;border-right:1px solid var(--borde);box-shadow:none}
+  .nav .solo-pc{display:flex}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:12px;font-size:16px}
+  .nav button .ic{font-size:22px}
+  .nav button[aria-current=true]{background:#E3F1F6}
+  .nav button[aria-current=true]::before{top:10px;bottom:10px;left:0;right:auto;width:4px;height:auto;border-radius:0 4px 4px 0}
+  .globo{position:static;margin-left:auto}
+  main{padding:22px 26px 40px;min-width:0}
+  .vender{grid-template-columns:1fr 380px;align-items:start}
+  .prods{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .carrito{display:none!important}
+  .carro-lista{display:block;position:sticky;top:86px}
+  #velo{align-items:center}
+  #hoja{width:560px;border-radius:22px;max-height:88vh}
+  .kpis{grid-template-columns:repeat(6,1fr)}
+  .tablero{grid-template-columns:repeat(6,1fr)}
+  .tablero .s2{grid-column:span 2}.tablero .s3{grid-column:span 3}.tablero .s4{grid-column:span 4}.tablero .s6{grid-column:span 6}
+  .cols{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+  .llegada{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+  .ajustes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+}
+@media (min-width:560px) and (max-width:999px){ .prods{grid-template-columns:repeat(3,1fr)} .kpis{grid-template-columns:repeat(3,1fr)} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+
+<!-- Ingreso con PIN -->
+<section id="ingreso" class="oculto">
+  <div class="logo"><svg width="70" height="84" aria-hidden="true"><use href="#botella" width="70" height="84"/></svg><b>BEBI<i>DRIAN</i></b></div>
+  <p class="lema">No te quedes sin vida, refréscate con estas bebidas</p>
+  <div id="pinCaja">
+    <div style="font-weight:700;font-size:18px">Escribe tu PIN</div>
+    <div class="pin-puntos" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="teclado" id="teclado"></div>
+  </div>
+  <div id="quienCaja" class="oculto">
+    <div style="font:700 22px Sora,sans-serif">¿Quién eres?</div>
+    <div class="dim" style="color:#BFE9F5">Se pregunta una sola vez en este celular</div>
+    <div class="quienes" id="quienes"></div>
+  </div>
+  <div id="ingErr" role="alert"></div>
+</section>
+
+<!-- App -->
+<div id="app" class="oculto">
+  <header class="barra">
+    <a class="logo" href="#" data-a="ir" data-v="inicio" aria-label="BEBIDRIAN"><svg width="32" height="38" aria-hidden="true"><use href="#botella" width="32" height="38"/></svg><b>BEBI<i>DRIAN</i></b></a>
+    <span class="esp"></span>
+    <span class="yo" id="yo"></span>
+    <button class="ib solo-cel" data-a="ir" data-v="resultados" aria-label="Resultados" title="Resultados">📊</button>
+    <button class="ib" data-a="ir" data-v="ajustes" aria-label="Ajustes" title="Ajustes">⚙️</button>
+  </header>
+  <nav class="nav" id="nav">
+    <button class="solo-pc" data-a="ir" data-v="resultados"><span class="ic">📊</span>Resultados</button>
+    <button data-a="ir" data-v="vender"><span class="ic">🛒</span>Vender</button>
+    <button data-a="ir" data-v="llegada"><span class="ic">📦</span>Llegó mercadería</button>
+    <button data-a="ir" data-v="pedidos"><span class="ic">🛵</span>Pedidos<span class="globo oculto" id="gPed"></span></button>
+    <button data-a="ir" data-v="fiados"><span class="ic">📒</span>Fiados</button>
+    <button class="solo-pc" data-a="ir" data-v="ajustes"><span class="ic">⚙️</span>Ajustes</button>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<div id="velo" class="oculto"><div id="hoja" role="dialog" aria-modal="true"></div></div>
+<div id="cam" class="oculto"><video id="camVideo" playsinline muted></video><div class="marco"></div><div class="arriba" id="camTit">Apunta al código de barras</div>
+  <div class="abajo"><button class="bt" data-a="camEscribir">⌨️ Escribir código</button><button class="bt nar" data-a="camCerrar">✕ Cerrar</button></div></div>
+<div id="toast" class="oculto" role="status"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="botella" viewBox="0 0 100 120"><defs>
+    <linearGradient id="kg" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#5BE7FF"/><stop offset=".55" stop-color="#12B5D6"/><stop offset="1" stop-color="#075A8C"/></linearGradient>
+    <linearGradient id="ko" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C6F55A"/><stop offset="1" stop-color="#7FD11F"/></linearGradient>
+    <linearGradient id="kn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#FF6A00"/></linearGradient>
+    <clipPath id="kc"><path d="M50 4C50 4 90 50 90 76a40 40 0 0 1-80 0C10 50 50 4 50 4z"/></clipPath>
+  </defs>
+  <path d="M50 4C50 4 90 50 90 76a40 40 0 0 1-80 0C10 50 50 4 50 4z" fill="url(#kg)"/>
+  <g clip-path="url(#kc)">
+    <path d="M0 88c12-8 24-8 36 0s24 8 36 0 22-8 30-2v40H0z" fill="url(#ko)"/>
+    <path d="M0 96c12-7 24-7 36 0s24 7 36 0 22-7 30-2v30H0z" fill="#3FA80F" opacity=".35"/>
+  </g>
+  <path d="M44 30h12v8c0 2.5 8 6 8 15v34a5 5 0 0 1-5 5H41a5 5 0 0 1-5-5V53c0-9 8-12.5 8-15z" fill="#fff"/>
+  <rect x="43" y="24" width="14" height="6" rx="2" fill="url(#kn)"/>
+  <rect x="36" y="60" width="28" height="13" fill="#063B5C" opacity=".9"/>
+  <path d="M40 66.5h20" stroke="#9BE33B" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="24" cy="66" r="4" fill="#fff" opacity=".85"/><circle cx="73" cy="58" r="3" fill="#fff" opacity=".8"/>
+  <circle cx="70" cy="44" r="1.8" fill="#fff" opacity=".7"/><circle cx="28" cy="52" r="2.2" fill="#fff" opacity=".7"/>
+  <path d="M24 74c0-12 6-24 14-36" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".45"/></symbol></svg>
+
+<script>
+'use strict';
+const API = 'https://ylwqztypjilecjwywawd.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_oHr1AqDbKi_lileKrmkhMg_4T6zYJ7E';   // llave pública: la base decide todo con el PIN
+const PC = matchMedia('(min-width:1000px)');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = n => 'S/ ' + Number(n || 0).toFixed(2);
+const PAGO = { yape: 'Yape', efectivo: 'Efectivo', fiado: 'Fiado' };
+const CANAL = { tienda: 'En tienda', whatsapp: 'WhatsApp', web: 'Página web' };
+const hora = f => new Date(f).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+const fecha = f => new Date(f).toLocaleDateString('es-PE', { day: '2-digit', month: 'short', timeZone: 'America/Lima' });
+const hace = f => { const m = Math.round((Date.now() - new Date(f)) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : fecha(f); };
+
+let llave = localStorage.getItem('bdr_llave');
+let D = null, vista = null, carro = new Map(), filtro = '', filtroProd = '', yaPedidos = null;
+
+// ─────────── base ───────────
+async function rpc(fn, body) {
+  let r;
+  try { r = await fetch(API + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('Sin internet. Revisa la conexión y vuelve a intentar.'); }
+  if (!r.ok) throw new Error('La base no respondió (' + r.status + '). Intenta otra vez.');
+  return r.json();
+}
+async function api(accion, d = {}) {
+  const r = await rpc('bdr_api', { p_token: llave, p_accion: accion, p_d: d });
+  if (r && r.error === 'sesion') { salirLocal(); throw new Error('Vuelve a escribir tu PIN.'); }
+  if (r && r.error) throw new Error(r.error);
+  if (r && r.config && r.productos) { D = r; pintarGlobos(); }
+  return r;
+}
+
+// ─────────── ingreso ───────────
+let pin = '';
+function mostrarIngreso() {
+  $('#app').classList.add('oculto'); $('#ingreso').classList.remove('oculto');
+  $('#pinCaja').classList.remove('oculto'); $('#quienCaja').classList.add('oculto');
+  pin = ''; pintarPin();
+}
+function pintarPin() { document.querySelectorAll('.pin-puntos span').forEach((s, i) => s.classList.toggle('lleno', i < pin.length)); }
+$('#teclado').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => `<button type="button" class="${k === '' ? 'vacio' : ''}" data-k="${k}" aria-label="${k === '⌫' ? 'Borrar' : k}">${k}</button>`).join('');
+$('#teclado').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) tecla(b.dataset.k); });
+document.addEventListener('keydown', e => { if ($('#ingreso').classList.contains('oculto') || $('#pinCaja').classList.contains('oculto')) return; if (/^\d$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('⌫'); });
+async function tecla(k) {
+  $('#ingErr').textContent = '';
+  if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+  pintarPin();
+  if (pin.length < 4) return;
+  try {
+    const r = await rpc('bdr_entrar', { p_pin: pin, p_quien: '' });
+    if (r.error) { $('#ingErr').textContent = r.error; pin = ''; pintarPin(); navigator.vibrate && navigator.vibrate(200); return; }
+    llave = r.token; localStorage.setItem('bdr_llave', llave);
+    await api('estado');
+    $('#pinCaja').classList.add('oculto'); $('#quienCaja').classList.remove('oculto');
+    $('#quienes').innerHTML = D.config.vendedores.map(n => `<button type="button" data-a="soy" data-v="${esc(n)}">${esc(n)}</button>`).join('');
+  } catch (e) { $('#ingErr').textContent = e.message; pin = ''; pintarPin(); }
+}
+function salirLocal() { llave = null; localStorage.removeItem('bdr_llave'); D = null; mostrarIngreso(); }
+
+// ─────────── navegación ───────────
+function entrarApp() { $('#ingreso').classList.add('oculto'); $('#app').classList.remove('oculto'); ir(PC.matches ? 'resultados' : 'vender'); }
+function ir(v) {
+  if (v === 'inicio') v = PC.matches ? 'resultados' : 'vender';
+  vista = v;
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
+  pintar(); window.scrollTo(0, 0);
+}
+function pintar() {
+  if (!D) return;
+  $('#yo').innerHTML = `Vende<b>${esc(D.quien)}</b>`;
+  const m = $('#main');
+  if (vista === 'vender') m.innerHTML = vVender();
+  else if (vista === 'llegada') m.innerHTML = vLlegada();
+  else if (vista === 'pedidos') m.innerHTML = vPedidos();
+  else if (vista === 'fiados') m.innerHTML = vFiados();
+  else if (vista === 'ajustes') m.innerHTML = vAjustes();
+  else if (vista === 'resultados') { m.innerHTML = vResultados(); cargarResultados(); }
+  pintarCarrito();
+}
+function pintarGlobos() {
+  const n = D.pendientes.length, g = $('#gPed');
+  g.textContent = n; g.classList.toggle('oculto', !n);
+  if (yaPedidos !== null && n > yaPedidos) { toast('🛵 ¡Llegó un pedido de la página web!', true); navigator.vibrate && navigator.vibrate([200, 100, 200]); sonar(660); }
+  yaPedidos = n;
+}
+
+// ─────────── vender ───────────
+const prod = id => D.productos.find(p => p.id === id);
+const activos = () => D.productos.filter(p => p.activo);
+const totalCarro = () => [...carro].reduce((a, [id, c]) => a + (prod(id) ? prod(id).precio * c : 0), 0);
+const unidCarro = () => [...carro.values()].reduce((a, c) => a + c, 0);
+function vVender() {
+  const ps = activos().filter(p => !filtro || (p.nombre + ' ' + (p.codigo || '')).toLowerCase().includes(filtro.toLowerCase()))
+    .sort((a, b) => b.vendidos - a.vendidos || a.nombre.localeCompare(b.nombre));
+  return `<div class="titulo"><h2>Vender</h2></div>
+  <div class="vender"><div>
+    <div class="buscar"><input class="in" id="fBuscar" type="search" placeholder="Buscar bebida…" value="${esc(filtro)}" autocomplete="off"><button class="bt nar" data-a="escVender">📷 Escanear</button></div>
+    ${ps.length ? `<div class="prods">${ps.map(tarjeta).join('')}</div>` : `<div class="vacio"><span class="ic">🥤</span>${D.productos.length ? 'No hay bebidas con ese nombre.' : 'Todavía no hay bebidas. Regístralas en <b>📦 Llegó mercadería</b>.'}</div>`}
+    ${ventasHoy()}
+  </div><aside class="carro-lista card" id="carroPc"></aside></div>`;
+}
+function tarjeta(p) {
+  const c = carro.get(p.id) || 0, libre = p.stock - p.reservado - c;
+  return `<button type="button" class="prod ${c ? 'en' : ''}" data-a="sumar" data-v="${p.id}">${c ? `<span class="cant">${c}</span>` : ''}
+    <span class="n">${esc(p.nombre)}</span><span class="p">${S(p.precio)}</span>
+    <span class="s ${libre <= 0 ? 'mal' : ''}">${libre <= 0 ? 'Revisar stock (' + p.stock + ')' : 'Quedan ' + libre}</span></button>`;
+}
+function ventasHoy() {
+  const vs = D.ventas_hoy, ok = vs.filter(v => v.estado === 'vendido');
+  return `<div class="card" style="margin-top:16px"><div class="titulo" style="margin:0 0 4px"><h3 style="font-size:17px">Vendido hoy</h3><span class="esp"></span><b style="font:800 20px Sora,sans-serif">${S(ok.reduce((a, v) => a + Number(v.total), 0))}</b></div>
+    ${vs.length ? `<div class="lista">${vs.slice(0, 40).map(v => `<button type="button" class="it ${v.estado === 'anulado' ? 'anulada' : ''}" data-a="verVenta" data-v="${v.id}">
+      <span class="n"><b>${hora(v.cerrado)} · <span class="chip ${v.pago}">${PAGO[v.pago]}</span> ${v.canal !== 'tienda' ? `<span class="chip ${v.canal}">${CANAL[v.canal]}</span>` : ''}</b>
+      <small>${esc((v.lineas || []).map(l => l.cantidad + ' ' + l.nombre).join(', '))}${v.cliente ? ' · ' + esc(v.cliente) : ''}</small></span><span class="m">${S(v.total)}</span></button>`).join('')}</div>`
+      : '<div class="dim">Todavía no hay ventas hoy.</div>'}</div>`;
+}
+function lineasCarro() {
+  return [...carro].map(([id, c]) => { const p = prod(id); if (!p) return ''; return `<div class="lin"><span class="n">${esc(p.nombre)}<small>${S(p.precio)} c/u · ${S(p.precio * c)}</small></span>
+    <span class="paso"><button type="button" data-a="restar" data-v="${id}" aria-label="Quitar uno">−</button><b>${c}</b><button type="button" data-a="sumar" data-v="${id}" aria-label="Agregar uno">+</button></span></div>`; }).join('');
+}
+function pintarCarrito() {
+  document.querySelectorAll('.carrito').forEach(x => x.remove());
+  const pc = $('#carroPc');
+  if (pc) pc.innerHTML = `<h3 style="font-size:18px;margin-bottom:6px">🛒 Esta venta</h3>${carro.size ? lineasCarro() + `<div class="total-g" style="font-size:32px;margin-top:12px">${S(totalCarro())}</div>
+    <div class="bts"><button class="bt nar grande" data-a="cobrar">Vender</button><button class="bt" data-a="vaciar">Vaciar</button></div>` : '<div class="dim">Toca las bebidas para agregarlas.</div>'}`;
+  if (vista !== 'vender' || !carro.size || PC.matches) return;
+  const n = unidCarro(), el = document.createElement('div');
+  el.className = 'carrito';
+  el.innerHTML = `<button type="button" class="res" data-a="verCarro"><b>${S(totalCarro())}</b><span>${n} ${n === 1 ? 'bebida' : 'bebidas'} · tocar para ver</span></button><button type="button" class="bt nar" data-a="cobrar">Vender</button>`;
+  document.body.appendChild(el);
+}
+function sumar(id, n = 1) {
+  const c = (carro.get(id) || 0) + n;
+  if (c <= 0) carro.delete(id); else carro.set(id, c);
+  const t = document.querySelector(`.prod[data-v="${id}"]`);
+  if (t) t.outerHTML = tarjeta(prod(id));
+  pintarCarrito();
+  if (!$('#velo').classList.contains('oculto') && $('#hoja').dataset.h === 'carro') { if (carro.size) verCarro(); else cerrar(); }
+}
+function verCarro() {
+  hoja('carro', `<h3>Esta venta</h3>${lineasCarro()}<div class="total-g">${S(totalCarro())}</div>
+    <div class="pie"><button class="bt nar grande" data-a="cobrar">Vender</button><button class="bt" data-a="vaciar">Vaciar</button><button class="bt" data-a="cerrar">Seguir eligiendo</button></div>`);
+}
+function cobrar() {
+  if (!carro.size) return;
+  hoja('cobrar', `<h3>¿Cómo paga?</h3><div class="total-g">${S(totalCarro())}<small>${unidCarro()} ${unidCarro() === 1 ? 'bebida' : 'bebidas'}</small></div>
+    <div class="bts"><button class="bt yape grande" data-a="pagoYape">💜 Yape</button><button class="bt efec grande" data-a="pagoEfectivo">💵 Efectivo</button><button class="bt fiado grande" data-a="pagoFiado">📒 Fiado</button></div>
+    <div class="pie"><button class="bt" data-a="cerrar">Atrás</button></div>`);
+}
+let porWhatsapp = false;
+function bloqueYape(monto) {
+  const c = D.config, qr = qrGuardado();
+  return `${qr ? `<img class="qr" src="${qr}" alt="QR de Yape">` : ''}
+    <div class="yape-num"><span>Yape</span><b>${esc(fmtCel(c.yape_numero))}</b></div>${c.yape_nombre ? `<div class="dim" style="text-align:center">a nombre de ${esc(c.yape_nombre)}</div>` : ''}`;
+}
+function pagoYape() {
+  porWhatsapp = false;
+  hoja('yape', `<h3>Pago con Yape</h3><div class="total-g">${S(totalCarro())}</div>${bloqueYape()}
+    <div class="bts dos" style="margin-top:10px"><button class="bt" data-a="copiarNum">📋 Copiar número</button><button class="bt" data-a="compartirQr">📤 Compartir QR</button></div>
+    <p class="dim" style="font-size:14px;margin:8px 0 0">¿Te piden por WhatsApp? Copia el número o comparte el QR y pégalo en el chat.</p>
+    <div class="pie"><button class="bt efec grande" data-a="vender" data-v="yape">✅ Ya pagó · Vendido</button><button class="bt" data-a="cobrar">Atrás</button></div>`);
+}
+function pagoEfectivo() {
+  const t = totalCarro(), billetes = [Math.ceil(t), 10, 20, 50, 100].filter((b, i, a) => b >= t && a.indexOf(b) === i);
+  hoja('efectivo', `<h3>Pago en efectivo</h3><div class="total-g">${S(t)}</div>
+    <label class="et" for="conCuanto">¿Con cuánto paga? (para el vuelto)</label><input class="in" id="conCuanto" type="number" inputmode="decimal" step="0.10" min="0" placeholder="Opcional">
+    <div class="rapidos">${billetes.map(b => `<button type="button" data-a="billete" data-v="${b}">S/ ${b}</button>`).join('')}</div>
+    <div id="vuelto"></div>
+    <div class="pie"><button class="bt efec grande" data-a="vender" data-v="efectivo">✅ Vendido</button><button class="bt" data-a="cobrar">Atrás</button></div>`);
+  $('#conCuanto').addEventListener('input', pintarVuelto);
+}
+function pintarVuelto() {
+  const v = parseFloat($('#conCuanto').value), t = totalCarro(), el = $('#vuelto');
+  el.innerHTML = !v ? '' : v < t ? `<div class="err">Falta ${S(t - v)}</div>` : `<div class="vuelto">Vuelto: ${S(v - t)}</div>`;
+}
+let fiadoA = '';
+function pagoFiado() {
+  fiadoA = '';
+  hoja('fiado', `<h3>Fiado</h3><div class="total-g">${S(totalCarro())}</div>
+    <label class="et" for="fNom">¿A quién?</label><input class="in" id="fNom" placeholder="Busca o escribe el nombre" autocomplete="off">
+    <div class="personas" id="personas"></div><div class="err" id="hErr"></div>
+    <div class="pie"><button class="bt fiado grande" data-a="vender" data-v="fiado">📒 Anotar fiado</button><button class="bt" data-a="cobrar">Atrás</button></div>`);
+  const pinta = () => {
+    const q = $('#fNom').value.trim(), ql = q.toLowerCase();
+    const ls = D.clientes.filter(c => !ql || c.nombre.toLowerCase().includes(ql));
+    const exacto = D.clientes.some(c => c.nombre.toLowerCase() === ql);
+    $('#personas').innerHTML = (q.length >= 2 && !exacto ? `<button type="button" data-a="elegirPersona" data-v="${esc(q)}" aria-pressed="${fiadoA === q}">➕ Nuevo: <b>${esc(q)}</b></button>` : '') +
+      ls.map(c => `<button type="button" data-a="elegirPersona" data-v="${esc(c.nombre)}" aria-pressed="${fiadoA === c.nombre}">${esc(c.nombre)}${c.deuda > 0 ? `<small>debe ${S(c.deuda)}</small>` : ''}</button>`).join('') ||
+      '<div class="dim" style="padding:14px">Escribe el nombre de la persona.</div>';
+  };
+  $('#fNom').addEventListener('input', () => { fiadoA = ''; pinta(); });
+  pinta();
+  $('#hoja').pinta = pinta;
+}
+async function vender(pago) {
+  if (pago === 'fiado') { fiadoA = fiadoA || $('#fNom').value.trim(); if (fiadoA.length < 2) { $('#hErr').textContent = 'Elige o escribe el nombre de la persona.'; return; } }
+  const t = totalCarro();
+  await ocupado(async () => {
+    await api('vender', { pago, canal: pago === 'yape' && porWhatsapp ? 'whatsapp' : 'tienda', cliente: pago === 'fiado' ? fiadoA : null,
+      lineas: [...carro].map(([id, cantidad]) => ({ id, cantidad })) });
+    carro.clear(); filtro = ''; cerrar(); pintar();
+    toast(pago === 'fiado' ? `📒 Fiado anotado a ${fiadoA}: ${S(t)}` : `✅ Vendido ${S(t)}`, true); sonar(880);
+  });
+}
+function verVenta(id) {
+  const v = D.ventas_hoy.find(x => x.id === id); if (!v) return;
+  hoja('venta', `<h3>Venta de las ${hora(v.cerrado)}</h3><p class="sub"><span class="chip ${v.pago}">${PAGO[v.pago]}</span> <span class="chip ${v.canal}">${CANAL[v.canal]}</span> · vendió ${esc(v.quien || '—')}${v.cliente ? ' · ' + esc(v.cliente) : ''}</p>
+    ${(v.lineas || []).map(l => `<div class="lin"><span class="n">${l.cantidad} × ${esc(l.nombre)}<small>${S(l.precio)} c/u</small></span><b>${S(l.precio * l.cantidad)}</b></div>`).join('')}
+    <div class="total-g">${S(v.total)}</div>
+    <div class="pie">${v.estado === 'vendido' ? `<button class="bt mal" data-a="anular" data-v="${v.id}">Anular esta venta (fue un error)</button>` : '<div class="chip mal" style="text-align:center">Venta anulada</div>'}<button class="bt" data-a="cerrar">Cerrar</button></div>`);
+}
+
+// ─────────── llegó mercadería ───────────
+let seguirEscaneando = false;
+function vLlegada() {
+  const ps = D.productos.filter(p => !filtroProd || (p.nombre + ' ' + (p.codigo || '')).toLowerCase().includes(filtroProd.toLowerCase()));
+  return `<div class="titulo"><h2>Llegó mercadería</h2></div>
+  <p class="ayuda">Escanea cada bebida que llegó. Si es nueva, le pones nombre y precio una sola vez.</p>
+  <div class="llegada"><div>
+    <div class="grandes"><button class="bt nar grande" data-a="escLlegada">📷 Escanear lo que llegó</button>
+      <div class="bts dos"><button class="bt" data-a="escribirCodigo">⌨️ Escribir código</button><button class="bt" data-a="sinCodigo">➕ Sin código</button></div></div>
+    <div class="card"><h3 style="font-size:17px;margin-bottom:6px">Hoy llegó</h3>
+      ${D.llegadas_hoy.length ? `<div class="lista">${D.llegadas_hoy.map(l => `<div class="it"><span class="n"><b>${esc(l.nombre)}</b><small>${hora(l.creado)} · ${esc(l.quien || '')}${l.tipo === 'ajuste' ? ' · corrección' : ''}</small></span><span class="m">${l.cantidad > 0 ? '+' : ''}${l.cantidad}</span></div>`).join('')}</div>` : '<div class="dim">Nada todavía.</div>'}</div>
+  </div>
+  <div class="card"><div class="titulo" style="margin:0 0 8px"><h3 style="font-size:17px">Mis bebidas (${D.productos.filter(p => p.activo).length})</h3><span class="esp"></span><input class="in" id="fProd" type="search" placeholder="Buscar…" value="${esc(filtroProd)}" style="max-width:260px;min-height:44px"></div>
+    ${ps.length ? `<table class="tabla"><thead><tr><th>Bebida</th><th class="num">Precio</th><th class="num">Stock</th></tr></thead><tbody>
+      ${ps.map(p => `<tr class="clic" data-a="editar" data-v="${p.id}"><td><b>${esc(p.nombre)}</b>${!p.activo ? ' <span class="chip mal">archivado</span>' : ''}${!p.en_tienda ? ' <span class="chip">no sale en la web</span>' : ''}<br><small class="dim">${esc(p.codigo || 'sin código')}</small></td>
+        <td class="num">${S(p.precio)}</td><td class="num" style="font-weight:700;color:${p.stock <= 0 ? 'var(--mal)' : p.stock <= 6 ? 'var(--nar-t)' : 'inherit'}">${p.stock}${p.reservado ? `<br><small class="dim">${p.reservado} apartado</small>` : ''}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="vacio"><span class="ic">📦</span>Todavía no hay bebidas.</div>'}
+  </div></div>`;
+}
+function codigoLlegada(c) {
+  c = String(c).trim(); if (!c) return;
+  const p = D.productos.find(x => x.codigo === c);
+  if (p) fLlegada(p); else fNuevo(c);
+}
+function pasoGrande(id, val) {
+  return `<div class="grande-num"><button type="button" data-a="mas" data-v="-1" aria-label="Menos">−</button><input id="${id}" type="number" inputmode="numeric" min="1" value="${val}"><button type="button" data-a="mas" data-v="1" aria-label="Más">+</button></div>
+    <div class="rapidos"><button type="button" data-a="mas" data-v="6">+6</button><button type="button" data-a="mas" data-v="12">+12</button><button type="button" data-a="mas" data-v="15">+15</button><button type="button" data-a="mas" data-v="24">+24</button></div>`;
+}
+function fLlegada(p) {
+  hoja('llegada', `<h3>${esc(p.nombre)}</h3><p class="sub">Código ${esc(p.codigo || '—')} · Hay ahora <b>${p.stock}</b></p>
+    <label class="et">¿Cuántos llegaron?</label>${pasoGrande('hCant', 1)}
+    <label class="et" for="hPrecio">Precio de venta (S/)</label><input class="in" id="hPrecio" type="number" inputmode="decimal" step="0.10" min="0" value="${Number(p.precio).toFixed(2)}">
+    <div class="err" id="hErr"></div>
+    <div class="pie"><button class="bt pri grande" data-a="guardarLlegada" data-v="${p.id}">Guardar</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
+}
+function fNuevo(codigo) {
+  hoja('nuevo', `<h3>Bebida nueva</h3><p class="sub">${codigo ? 'Código <b>' + esc(codigo) + '</b>. Ponle nombre y precio: la próxima vez saldrá sola.' : 'Para lo que no tiene código (hielo, vasos…).'}</p>
+    <label class="et" for="hNom">Nombre</label><input class="in" id="hNom" maxlength="80" placeholder="Ej. Inca Kola 500 ml" autocomplete="off">
+    <label class="et" for="hPrecio">Precio de venta (S/)</label><input class="in" id="hPrecio" type="number" inputmode="decimal" step="0.10" min="0" placeholder="0.00">
+    <label class="et">¿Cuántos llegaron?</label>${pasoGrande('hCant', 1)}
+    <div class="err" id="hErr"></div>
+    <div class="pie"><button class="bt pri grande" data-a="guardarNuevo" data-v="${esc(codigo || '')}">Guardar</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
+  setTimeout(() => $('#hNom') && $('#hNom').focus(), 50);
+}
+async function guardarLlegada(id, codigo) {
+  const cant = parseInt($('#hCant').value, 10), precio = $('#hPrecio').value;
+  if (!(cant >= 1)) { $('#hErr').textContent = 'Escribe cuántos llegaron.'; return; }
+  const d = id ? { producto_id: id, cantidad: cant, precio } : { codigo, nombre: $('#hNom').value.trim(), precio, cantidad: cant };
+  if (!id && d.nombre.length < 2) { $('#hErr').textContent = 'Escribe el nombre.'; return; }
+  if (!id && precio === '') { $('#hErr').textContent = 'Escribe el precio de venta.'; return; }
+  await ocupado(async () => {
+    await api('llegada', d);
+    const nom = id ? prod(id).nombre : d.nombre;
+    cerrar(); pintar(); toast(`📦 +${cant} ${nom}`, true); sonar(880);
+    if (seguirEscaneando) setTimeout(() => escanear(codigoLlegada, 'Escanea la siguiente bebida', true), 500);
+  }, '#hErr');
+}
+function fEditar(id) {
+  const p = prod(id);
+  hoja('editar', `<h3>Editar bebida</h3>
+    <label class="et" for="eNom">Nombre</label><input class="in" id="eNom" maxlength="80" value="${esc(p.nombre)}">
+    <div class="bts dos"><div><label class="et" for="ePrecio">Precio (S/)</label><input class="in" id="ePrecio" type="number" step="0.10" min="0" inputmode="decimal" value="${Number(p.precio).toFixed(2)}"></div>
+      <div><label class="et" for="eStock">Stock real</label><input class="in" id="eStock" type="number" min="0" inputmode="numeric" value="${p.stock}"></div></div>
+    <label class="et" for="eCod">Código de barras</label><div class="buscar" style="margin:0"><input class="in" id="eCod" value="${esc(p.codigo || '')}" placeholder="Sin código"><button class="bt" data-a="escCodigoEditar">📷</button></div>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:600"><input type="checkbox" id="eWeb" style="width:24px;height:24px" ${p.en_tienda ? 'checked' : ''}> Se vende en la página web</label>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="eAct" style="width:24px;height:24px" ${p.activo ? '' : 'checked'}> Ya no la vendo (archivar)</label>
+    <div class="err" id="hErr"></div>
+    <div class="pie"><button class="bt pri grande" data-a="guardarEditar" data-v="${p.id}">Guardar</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
+}
+async function guardarEditar(id) {
+  await ocupado(async () => {
+    await api('producto', { id, nombre: $('#eNom').value, precio: $('#ePrecio').value, stock: $('#eStock').value, codigo: $('#eCod').value,
+      en_tienda: $('#eWeb').checked, activo: !$('#eAct').checked });
+    cerrar(); pintar(); toast('Guardado', true);
+  }, '#hErr');
+}
+
+// ─────────── pedidos de la web ───────────
+function vPedidos() {
+  const ps = D.pendientes;
+  return `<div class="titulo"><h2>Pedidos por entregar</h2><span class="esp"></span><button class="bt" data-a="recargar">🔄 Actualizar</button></div>
+  <p class="ayuda">Llegan de la página web. Revisa en tu Yape que llegó el pago, entrega y marca <b>Entregado</b>.</p>
+  ${ps.length ? `<div class="cols">${ps.map(v => `<div class="card pedido">
+    <div class="cab"><b>#${v.id} · ${esc(v.pedido_nombre)}</b><span class="m">${S(v.total)}</span></div>
+    <div class="dim">${hace(v.creado)} · 📱 ${esc(fmtCel(v.pedido_celular))}</div>
+    <ul>${v.lineas.map(l => `<li><b>${l.cantidad}</b> × ${esc(l.nombre)}</li>`).join('')}</ul>
+    <div class="dir">📍 ${esc(v.pedido_direccion)}${v.pedido_nota ? `<br>📝 ${esc(v.pedido_nota)}` : ''}</div>
+    <div class="bts"><a class="bt" href="https://wa.me/51${esc(v.pedido_celular)}?text=${encodeURIComponent(`Hola ${v.pedido_nombre}, te escribimos de BEBIDRIAN por tu pedido #${v.id} (${S(v.total)}).`)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <a class="bt" href="tel:${esc(v.pedido_celular)}">📞 Llamar</a>
+      <button class="bt efec" data-a="entregar" data-v="${v.id}">✅ Entregado</button><button class="bt mal" data-a="cancelarPedido" data-v="${v.id}">✕ Cancelar</button></div>
+  </div>`).join('')}</div>` : '<div class="card vacio"><span class="ic">🛵</span>No hay pedidos esperando. Cuando alguien pida por la página web, aparecerá aquí.</div>'}`;
+}
+function fEntregar(id) {
+  const v = D.pendientes.find(x => x.id === id);
+  hoja('entregar', `<h3>Pedido #${v.id} entregado</h3><p class="sub">${esc(v.pedido_nombre)} · ${S(v.total)}</p><p>¿Cómo pagó?</p>
+    <div class="bts"><button class="bt yape grande" data-a="confirmarEntrega" data-v="yape">💜 Pagó con Yape</button><button class="bt efec grande" data-a="confirmarEntrega" data-v="efectivo">💵 Pagó en efectivo</button><button class="bt fiado" data-a="confirmarEntrega" data-v="fiado">📒 Quedó fiado</button></div>
+    <div class="err" id="hErr"></div><div class="pie"><button class="bt" data-a="cerrar">Atrás</button></div>`);
+  $('#hoja').dataset.id = id;
+}
+
+// ─────────── fiados ───────────
+function vFiados() {
+  const deben = D.clientes.filter(c => c.deuda > 0), aldia = D.clientes.filter(c => c.deuda <= 0), tot = deben.reduce((a, c) => a + Number(c.deuda), 0);
+  const inic = n => esc(n.trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase());
+  const fila = c => `<button type="button" class="persona" data-a="verPersona" data-v="${c.id}"><span class="av">${inic(c.nombre)}</span><span class="n"><b>${esc(c.nombre)}</b><small>${c.ultimo ? 'Último fiado: ' + fecha(c.ultimo) : 'Sin fiados'}</small></span><span class="m" style="${c.deuda > 0 ? '' : 'color:var(--efec)'}">${c.deuda > 0 ? S(c.deuda) : 'Al día'}</span></button>`;
+  return `<div class="titulo"><h2>Fiados</h2></div>
+  <div class="card resumen-g" style="margin-bottom:14px">Te deben en total<b>${S(tot)}</b>${deben.length} ${deben.length === 1 ? 'persona' : 'personas'}</div>
+  <div class="cols"><div>${deben.length ? deben.map(fila).join('') : '<div class="card vacio"><span class="ic">🎉</span>Nadie te debe.</div>'}</div>
+  ${aldia.length ? `<div><h3 style="font-size:16px;margin:4px 0 8px" class="dim">Al día</h3>${aldia.map(fila).join('')}</div>` : ''}</div>`;
+}
+async function verPersona(id) {
+  const c = D.clientes.find(x => x.id === id);
+  hoja('persona', `<h3>${esc(c.nombre)}</h3><div class="dim">Cargando…</div>`);
+  try {
+    const r = await api('fiados_de', { id });
+    const wa = c.celular ? `https://wa.me/51${c.celular}?text=${encodeURIComponent(`Hola ${c.nombre}, te saludamos de BEBIDRIAN. Tu cuenta pendiente es ${S(c.deuda)}. Puedes yapear al ${fmtCel(D.config.yape_numero)}. ¡Gracias!`)}` : '';
+    hoja('persona', `<h3>${esc(c.nombre)}</h3><p class="sub">${c.celular ? '📱 ' + esc(fmtCel(c.celular)) : 'Sin celular'} · <a href="#" data-a="editarPersona" data-v="${c.id}">editar</a></p>
+      <div class="total-g" style="color:${c.deuda > 0 ? 'var(--fiado)' : 'var(--efec)'}">${c.deuda > 0 ? S(c.deuda) : 'Al día'}<small>${c.deuda > 0 ? 'debe' : 'no debe nada'}</small></div>
+      ${c.deuda > 0 ? `<div class="bts dos"><button class="bt yape" data-a="pagoTodo" data-v="yape">💜 Pagó todo (Yape)</button><button class="bt efec" data-a="pagoTodo" data-v="efectivo">💵 Pagó todo (efectivo)</button></div>
+        <label class="et" for="aMonto">¿Pagó solo una parte?</label><div class="buscar" style="margin:0"><input class="in" id="aMonto" type="number" inputmode="decimal" step="0.10" min="0" placeholder="S/"><button class="bt" data-a="pagoParte" data-v="yape">💜</button><button class="bt" data-a="pagoParte" data-v="efectivo">💵</button></div>
+        ${wa ? `<a class="bt ancho" style="margin-top:10px" href="${wa}" target="_blank" rel="noopener">💬 Recordarle por WhatsApp</a>` : ''}` : ''}
+      <div class="err" id="hErr"></div>
+      <h4 style="margin:16px 0 4px">Lo que llevó</h4><div class="lista">${r.fiados.map(f => `<div class="it"><span class="n"><b>${fecha(f.cerrado)} · ${hora(f.cerrado)}</b><small>${esc(f.detalle || '')}</small></span><span class="m">${S(f.total)}</span></div>`).join('') || '<div class="dim">Nada.</div>'}</div>
+      ${r.abonos.length ? `<h4 style="margin:16px 0 4px">Lo que pagó</h4><div class="lista">${r.abonos.map(a => `<div class="it"><span class="n"><b>${fecha(a.creado)}</b><small>${PAGO[a.pago]} · recibió ${esc(a.quien || '')}</small></span><span class="m" style="color:var(--efec)">−${S(a.monto)}</span></div>`).join('')}</div>` : ''}
+      <div class="pie"><button class="bt" data-a="cerrar">Cerrar</button></div>`);
+    $('#hoja').dataset.id = id;
+  } catch (e) { hoja('persona', `<h3>${esc(c.nombre)}</h3><div class="err">${esc(e.message)}</div><div class="pie"><button class="bt" data-a="cerrar">Cerrar</button></div>`); }
+}
+async function abonar(monto, pago) {
+  const id = +$('#hoja').dataset.id, c = D.clientes.find(x => x.id === id);
+  await ocupado(async () => { await api('abono', { cliente_id: id, monto, pago }); pintar(); toast(`💰 ${c.nombre} pagó ${S(monto)}`, true); verPersona(id); }, '#hErr');
+}
+function editarPersona(id) {
+  const c = D.clientes.find(x => x.id === id);
+  hoja('editPersona', `<h3>Editar persona</h3><label class="et" for="pNom">Nombre</label><input class="in" id="pNom" maxlength="60" value="${esc(c.nombre)}">
+    <label class="et" for="pCel">Celular (para recordarle por WhatsApp)</label><input class="in" id="pCel" inputmode="numeric" maxlength="11" value="${esc(c.celular)}" placeholder="9 dígitos">
+    <div class="err" id="hErr"></div><div class="pie"><button class="bt pri" data-a="guardarPersona" data-v="${id}">Guardar</button><button class="bt" data-a="verPersona" data-v="${id}">Atrás</button></div>`);
+}
+
+// ─────────── resultados (dashboard) ───────────
+let periodo = 'hoy', rango = null, RES = null;
+const hoyLima = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+const fechaISO = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC' }).format(d);
+function calcRango(p) {
+  const h = hoyLima(), [y, m, d] = h.split('-').map(Number), D0 = new Date(Date.UTC(y, m - 1, d));
+  if (p === 'hoy') return [h, h];
+  if (p === '7') return [fechaISO(new Date(D0 - 6 * 864e5)), h];
+  if (p === '30') return [fechaISO(new Date(D0 - 29 * 864e5)), h];
+  if (p === 'mes') return [fechaISO(new Date(Date.UTC(y, m - 1, 1))), h];
+  if (p === 'pasado') return [fechaISO(new Date(Date.UTC(y, m - 2, 1))), fechaISO(new Date(Date.UTC(y, m - 1, 0)))];
+  return rango || [h, h];
+}
+function vResultados() {
+  const ps = [['hoy', 'Hoy'], ['7', '7 días'], ['mes', 'Este mes'], ['30', '30 días'], ['pasado', 'Mes pasado'], ['otro', 'Elegir fechas']];
+  const [a, b] = calcRango(periodo);
+  return `<div class="titulo"><h2>Resultados</h2><span class="esp"></span><button class="bt" data-a="recargar">🔄 Actualizar</button></div>
+    <div class="periodos">${ps.map(([k, n]) => `<button type="button" data-a="periodo" data-v="${k}" aria-pressed="${periodo === k}">${n}</button>`).join('')}
+      ${periodo === 'otro' ? `<input type="date" id="rDesde" value="${a}"><input type="date" id="rHasta" value="${b}"><button type="button" class="bt pri" style="min-height:44px" data-a="rangoVer">Ver</button>` : ''}</div>
+    <div id="tablero"><div class="vacio">Cargando…</div></div>`;
+}
+async function cargarResultados() {
+  const [desde, hasta] = calcRango(periodo);
+  try { RES = await api('resultados', { desde, hasta }); if (vista === 'resultados') $('#tablero').innerHTML = tablero(RES); }
+  catch (e) { const t = $('#tablero'); if (t) t.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+const COL = { yape: '#742284', efectivo: '#177A45', fiado: '#FFB21E', tienda: '#063B5C', whatsapp: '#25B862', web: '#FF7A1A' };
+function tablero(r) {
+  const prom = r.ventas ? r.vendido / r.ventas : 0, dias = r.por_dia.length;
+  const valorStock = D.productos.filter(p => p.activo && p.stock > 0).reduce((a, p) => a + p.stock * p.precio, 0);
+  const bajos = D.productos.filter(p => p.activo && p.stock - p.reservado <= 6).sort((a, b) => a.stock - b.stock);
+  const kpi = (t, v, s, k) => `<div class="kpi" style="--k:${k}"><small>${t}</small><b>${v}</b><span>${s}</span></div>`;
+  return `<div class="kpis">
+      ${kpi('Vendido', S(r.vendido), r.ventas + (r.ventas === 1 ? ' venta' : ' ventas'), '#12B5D6')}
+      ${kpi('Cobrado', S(r.cobrado), 'Yape + efectivo + fiados pagados', '#177A45')}
+      ${kpi('Por cobrar', S(r.por_cobrar), 'fiados de todas las fechas', '#FFB21E')}
+      ${kpi('Bebidas', r.unidades, 'unidades vendidas', '#9BE33B')}
+      ${kpi('Ticket promedio', S(prom), 'por venta', '#742284')}
+      ${kpi('En stock', S(valorStock), 'a precio de venta', '#FF7A1A')}
+    </div>
+    <div class="tablero">
+      <div class="card s4"><h3>${dias === 1 ? 'Ventas por hora' : 'Ventas por día'}</h3>${dias === 1 ? barrasV(horas(r.por_hora), 'h') : barrasV(r.por_dia.map(x => ({ k: x.dia, v: +x.total })), 'd')}</div>
+      <div class="card s2"><h3>Cómo pagaron</h3>${dona(r.por_pago.map(x => ({ n: PAGO[x.k], v: +x.total, c: COL[x.k], s: x.n + (x.n == 1 ? ' venta' : ' ventas') })))}</div>
+      <div class="card s3"><h3>Bebidas que más se venden</h3>${barrasH(r.productos.map(x => ({ n: x.nombre, v: +x.total, t: S(x.total) + ' · ' + x.cantidad + ' u' })))}</div>
+      <div class="card s3"><h3>Por dónde se vendió</h3>${dona(r.por_canal.map(x => ({ n: CANAL[x.k], v: +x.total, c: COL[x.k], s: x.n + (x.n == 1 ? ' venta' : ' ventas') })))}
+        <h3 style="margin-top:16px">Quién vendió</h3>${barrasH(r.por_quien.map(x => ({ n: x.k, v: +x.total, t: S(x.total) + ' · ' + x.n })))}</div>
+      <div class="card s2"><h3>Por acabarse (${bajos.length})</h3>${bajos.length ? `<table class="tabla"><tbody>${bajos.slice(0, 15).map(p => `<tr class="clic" data-a="editar" data-v="${p.id}"><td>${esc(p.nombre)}</td><td class="num" style="font-weight:800;color:${p.stock <= 0 ? 'var(--mal)' : 'var(--nar-t)'}">${p.stock}</td></tr>`).join('')}</tbody></table>` : '<div class="dim">Todo con stock.</div>'}</div>
+      <div class="card s4"><h3>Ventas (${r.lista.length}${r.lista.length >= 300 ? ', las últimas' : ''})</h3>${r.lista.length ? `<div style="max-height:420px;overflow:auto"><table class="tabla"><thead><tr><th>Cuándo</th><th>Detalle</th><th>Pago</th><th>Vendió</th><th class="num">Total</th></tr></thead><tbody>
+        ${r.lista.map(v => `<tr><td style="white-space:nowrap">${dias > 1 ? fecha(v.cerrado) + ' ' : ''}${hora(v.cerrado)}</td><td>${esc(v.detalle || '')}${v.cliente ? `<br><small class="dim">${esc(v.cliente)}</small>` : ''}</td><td><span class="chip ${v.pago}">${PAGO[v.pago]}</span>${v.canal !== 'tienda' ? ` <span class="chip ${v.canal}">${CANAL[v.canal]}</span>` : ''}</td><td>${esc(v.quien || '')}</td><td class="num"><b>${S(v.total)}</b></td></tr>`).join('')}</tbody></table></div>` : '<div class="dim">Sin ventas en estas fechas.</div>'}</div>
+    </div>`;
+}
+function horas(ph) { const m = new Map(ph.map(x => [x.h, +x.total])); const hs = ph.length ? ph.map(x => x.h) : [8, 20]; const a = Math.min(7, ...hs), b = Math.max(21, ...hs); const out = []; for (let h = a; h <= b; h++) out.push({ k: h, v: m.get(h) || 0 }); return out; }
+function barrasV(ds, tipo) {
+  if (!ds.length || ds.every(x => !x.v)) return '<div class="vacio">Sin ventas en estas fechas.</div>';
+  const W = 760, H = 240, pl = 8, pb = 26, pt = 22, max = Math.max(...ds.map(x => x.v)) || 1, n = ds.length, bw = (W - pl * 2) / n;
+  const et = x => tipo === 'h' ? x.k + 'h' : x.k.slice(8, 10) + '/' + x.k.slice(5, 7);
+  const cada = Math.ceil(n / 15);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ventas">${ds.map((x, i) => {
+    const h = (H - pb - pt) * x.v / max, X = pl + i * bw + bw * .15, w = bw * .7, Y = H - pb - h;
+    return `<g><title>${et(x)}: ${S(x.v)}</title><rect x="${X}" y="${Y}" width="${w}" height="${Math.max(h, x.v ? 2 : 0)}" rx="${Math.min(6, w / 3)}" fill="${x.v === max ? '#FF7A1A' : '#12B5D6'}"/>
+      ${x.v && n <= 16 ? `<text x="${X + w / 2}" y="${Y - 6}" text-anchor="middle" font-size="13" font-weight="700" fill="#0B2233">${Math.round(x.v)}</text>` : ''}
+      ${i % cada === 0 ? `<text x="${X + w / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#4A6275">${et(x)}</text>` : ''}</g>`;
+  }).join('')}<line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="#D5E4EC"/></svg>`;
+}
+function dona(ds) {
+  ds = ds.filter(x => x.v > 0); const tot = ds.reduce((a, x) => a + x.v, 0);
+  if (!tot) return '<div class="vacio">Sin ventas.</div>';
+  let a0 = -Math.PI / 2; const R = 60, r = 38, C = 70;
+  const arcos = ds.map(x => { const a1 = a0 + 2 * Math.PI * x.v / tot - (ds.length > 1 ? 0.0001 : 0.0002), g = a1 - a0 > Math.PI ? 1 : 0;
+    const p = (rad, ang) => `${C + rad * Math.cos(ang)} ${C + rad * Math.sin(ang)}`;
+    const d = `M${p(R, a0)}A${R} ${R} 0 ${g} 1 ${p(R, a1)}L${p(r, a1)}A${r} ${r} 0 ${g} 0 ${p(r, a0)}Z`; a0 = a1 + 0.0001; return `<path d="${d}" fill="${x.c}"><title>${x.n}: ${S(x.v)}</title></path>`; }).join('');
+  return `<div class="dona"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Reparto">${arcos}<text x="70" y="76" text-anchor="middle" font-size="14" font-weight="800" fill="#0B2233">S/ ${Math.round(tot)}</text></svg>
+    <div class="leyenda">${ds.map(x => `<div><i style="background:${x.c}"></i><b>${x.n}</b> ${S(x.v)} <span class="dim">(${Math.round(100 * x.v / tot)}%, ${x.s})</span></div>`).join('')}</div></div>`;
+}
+function barrasH(ds) {
+  if (!ds.length) return '<div class="dim">Sin datos.</div>';
+  const max = Math.max(...ds.map(x => x.v)) || 1;
+  return `<div class="bh">${ds.map(x => `<div class="f"><span class="n" title="${esc(x.n)}">${esc(x.n)}</span><span class="b"><i style="width:${Math.max(2, 100 * x.v / max)}%"></i></span><span class="v">${esc(x.t)}</span></div>`).join('')}</div>`;
+}
+
+// ─────────── ajustes ───────────
+function vAjustes() {
+  const c = D.config, url = new URL('./', location.href).href, qr = qrGuardado();
+  return `<div class="titulo"><h2>Ajustes</h2></div><div class="ajustes">
+    <div class="card"><h3 style="font-size:17px">💜 Yape</h3>
+      ${qr ? `<img class="qr" src="${qr}" alt="QR de Yape">` : '<p class="dim">Todavía no hay foto del QR. Mientras tanto se muestra el número.</p>'}
+      <label class="bt ancho" style="margin-top:6px">📷 ${qr ? 'Cambiar' : 'Subir'} foto del QR<input type="file" id="qrFile" accept="image/*" class="oculto"></label>
+      ${qr ? '<button class="bt mal ancho" style="margin-top:8px" data-a="quitarQr">Quitar QR</button>' : ''}
+      <label class="et" for="cYape">Número de Yape</label><input class="in" id="cYape" inputmode="numeric" maxlength="11" value="${esc(c.yape_numero)}">
+      <label class="et" for="cYapeNom">A nombre de (como sale en Yape)</label><input class="in" id="cYapeNom" maxlength="60" value="${esc(c.yape_nombre)}">
+      <label class="et" for="cWa">WhatsApp de la tienda</label><input class="in" id="cWa" inputmode="numeric" maxlength="11" value="${esc(c.whatsapp)}">
+      <button class="bt pri ancho" style="margin-top:12px" data-a="guardarYape">Guardar</button></div>
+    <div class="card"><h3 style="font-size:17px">🌐 Página web de la tienda</h3>
+      <label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:700;font-size:17px"><input type="checkbox" id="cAbierta" style="width:26px;height:26px" ${c.tienda_abierta ? 'checked' : ''} data-a="abierta"> Recibir pedidos por la web</label>
+      <label class="et" for="cNota">Aviso para los clientes (horario, delivery…)</label><textarea class="in" id="cNota" rows="3" maxlength="200" placeholder="Ej. Delivery gratis en la zona. Atendemos de 9 a.m. a 10 p.m.">${esc(c.tienda_nota)}</textarea>
+      <button class="bt pri ancho" style="margin-top:10px" data-a="guardarNota">Guardar aviso</button>
+      <div class="yape-num" style="background:#E3F1F6;margin-top:14px;word-break:break-all;font-size:14px">${esc(url)}</div>
+      <div class="bts dos"><button class="bt" data-a="compartirTienda">📤 Compartir</button><a class="bt" href="./" target="_blank" rel="noopener">🌐 Abrir</a></div></div>
+    <div class="card"><h3 style="font-size:17px">👥 Quiénes venden</h3>
+      <p class="dim" style="margin:6px 0">En este celular vende: <b>${esc(D.quien)}</b></p>
+      <div class="bts">${c.vendedores.map(n => `<button class="bt ${n === D.quien ? 'pri' : ''}" data-a="soyAjuste" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <label class="et" for="cVend">Nombres (separados por coma)</label><input class="in" id="cVend" value="${esc(c.vendedores.join(', '))}">
+      <button class="bt ancho" style="margin-top:8px" data-a="guardarVend">Guardar nombres</button>
+      <h3 style="font-size:17px;margin-top:18px">🔒 PIN</h3><p class="dim" style="margin:4px 0">Es el mismo para todos. Si lo cambias, avísales.</p>
+      <div class="bts dos"><input class="in" id="pinAct" type="password" inputmode="numeric" maxlength="4" placeholder="PIN actual"><input class="in" id="pinNue" type="password" inputmode="numeric" maxlength="4" placeholder="PIN nuevo"></div>
+      <button class="bt ancho" style="margin-top:8px" data-a="cambiarPin">Cambiar PIN</button>
+      <button class="bt mal ancho" style="margin-top:18px" data-a="salir">Salir de este celular</button></div>
+  </div>`;
+}
+async function subirQr(file) {
+  const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('No se pudo leer la imagen.')); i.src = URL.createObjectURL(file); });
+  const lado = 720, k = Math.min(1, lado / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+  cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+  let q = .9, data = cv.toDataURL('image/jpeg', q);
+  while (data.length > 380000 && q > .4) { q -= .1; data = cv.toDataURL('image/jpeg', q); }
+  await ocupado(async () => { await api('config', { yape_qr: data }); localStorage.setItem('bdr_qr', JSON.stringify({ v: D.config.yape_qr_v, d: data })); pintar(); toast('QR guardado', true); });
+}
+function qrGuardado() { if (!D || !D.config.yape_qr_v) return null; try { const q = JSON.parse(localStorage.getItem('bdr_qr') || 'null'); return q && q.v === D.config.yape_qr_v ? q.d : null; } catch { return null; } }
+async function traerQr() {
+  if (!D || !D.config.yape_qr_v || qrGuardado()) return;
+  try { const r = await api('qr'); if (r.yape_qr) localStorage.setItem('bdr_qr', JSON.stringify({ v: r.yape_qr_v, d: r.yape_qr })); } catch { }
+}
+
+// ─────────── cámara ───────────
+const ZX = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+let flujo = null, lectorZ = null, alLeer = null, ultimo = '', ultimoT = 0;
+async function escanear(cb, titulo, seguir = false) {
+  seguirEscaneando = seguir; alLeer = cb;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { escribirCodigo(); return; }
+  $('#camTit').textContent = titulo || 'Apunta al código de barras';
+  $('#cam').classList.remove('oculto');
+  const v = $('#camVideo');
+  try {
+    if ('BarcodeDetector' in window) {
+      flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
+      v.srcObject = flujo; await v.play();
+      const det = new BarcodeDetector(), mio = flujo;
+      const mirar = async () => { if (flujo !== mio) return; try { const r = await det.detect(v); if (r.length) { leido(r[0].rawValue); return; } } catch { } setTimeout(mirar, 200); };
+      mirar();
+    } else {
+      if (!window.ZXing) await new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = ZX; sc.onload = ok; sc.onerror = () => mal(new Error('red')); document.head.appendChild(sc); });
+      lectorZ = new ZXing.BrowserMultiFormatReader(); const mio = lectorZ;
+      await lectorZ.decodeFromConstraints({ video: { facingMode: 'environment' } }, 'camVideo', r => { if (r && lectorZ === mio) leido(r.getText()); });
+    }
+  } catch (e) { cerrarCamara(); toast(e.message === 'red' ? 'No se pudo preparar el lector. Revisa tu internet.' : 'No se pudo abrir la cámara. Dale permiso al navegador.'); }
+}
+function leido(c) {
+  c = String(c).trim(); if (!c || (c === ultimo && Date.now() - ultimoT < 2500)) return;
+  ultimo = c; ultimoT = Date.now(); navigator.vibrate && navigator.vibrate(80); sonar(1200);
+  const cb = alLeer; cerrarCamara(); cb && cb(c);
+}
+function cerrarCamara() {
+  if (flujo) flujo.getTracks().forEach(t => t.stop()); flujo = null;
+  if (lectorZ) { try { lectorZ.reset(); } catch { } lectorZ = null; }
+  $('#camVideo').srcObject = null; $('#cam').classList.add('oculto');
+}
+function escribirCodigo(cb) {
+  if (cb) alLeer = cb;
+  const sigue = alLeer;
+  hoja('codigo', `<h3>Escribir código</h3><p class="sub">Los números que están debajo de las barras.</p><input class="in" id="cCod" inputmode="numeric" autocomplete="off" placeholder="Ej. 7750182000017">
+    <div class="pie"><button class="bt pri grande" data-a="codigoListo">Buscar</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
+  $('#hoja').cb = sigue;
+  setTimeout(() => $('#cCod') && $('#cCod').focus(), 50);
+}
+function codigoVender(c) {
+  const p = D.productos.find(x => x.codigo === c);
+  if (p && p.activo) { sumar(p.id); toast('➕ ' + p.nombre); return; }
+  if (p) { toast('«' + p.nombre + '» está archivada. Actívala en 📦 Llegó mercadería.'); return; }
+  hoja('noHay', `<h3>Código nuevo</h3><p class="sub">El código <b>${esc(c)}</b> todavía no está registrado.</p>
+    <div class="pie"><button class="bt pri grande" data-a="registrarAhora" data-v="${esc(c)}">Registrarla ahora</button><button class="bt" data-a="cerrar">Cancelar</button></div>`);
+}
+
+// ─────────── utilidades ───────────
+function hoja(nombre, html) { const h = $('#hoja'); h.dataset.h = nombre; h.innerHTML = html; $('#velo').classList.remove('oculto'); }
+function cerrar() { $('#velo').classList.add('oculto'); $('#hoja').innerHTML = ''; $('#hoja').dataset.h = ''; }
+let tT = 0;
+function toast(m, bien) { const t = $('#toast'); t.textContent = m; t.className = bien ? 'bien' : ''; clearTimeout(tT); tT = setTimeout(() => t.classList.add('oculto'), 2600); }
+let trabajando = false;
+async function ocupado(fn, errSel) {
+  if (trabajando) return; trabajando = true;
+  document.querySelectorAll('#hoja .bt, main .bt').forEach(b => b.disabled = true);
+  try { await fn(); }
+  catch (e) { const el = errSel && $(errSel); if (el) el.textContent = e.message; else toast(e.message); }
+  finally { trabajando = false; document.querySelectorAll('#hoja .bt, main .bt').forEach(b => b.disabled = false); }
+}
+const fmtCel = n => String(n || '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3');
+let ctxA = null;
+function sonar(f) { try { ctxA = ctxA || new (window.AudioContext || window.webkitAudioContext)(); const o = ctxA.createOscillator(), g = ctxA.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.12, ctxA.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctxA.currentTime + .15); o.connect(g).connect(ctxA.destination); o.start(); o.stop(ctxA.currentTime + .16); } catch { } }
+async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('📋 Copiado: ' + t, true); } catch { prompt('Copia el número:', t); } }
+
+// ─────────── clics ───────────
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (b.tagName === 'A' && a) e.preventDefault();
+  if (a === 'abierta') return;
+  switch (a) {
+    case 'soy': await ocupado(async () => { await api('soy', { quien: v }); entrarApp(); traerQr(); }); break;
+    case 'soyAjuste': await ocupado(async () => { await api('soy', { quien: v }); pintar(); toast('Ahora vende ' + v, true); }); break;
+    case 'ir': ir(v); break;
+    case 'sumar': sumar(+v); break;
+    case 'restar': sumar(+v, -1); break;
+    case 'vaciar': carro.clear(); cerrar(); pintar(); break;
+    case 'verCarro': verCarro(); break;
+    case 'cobrar': cobrar(); break;
+    case 'pagoYape': pagoYape(); break;
+    case 'pagoEfectivo': pagoEfectivo(); break;
+    case 'pagoFiado': pagoFiado(); break;
+    case 'billete': $('#conCuanto').value = v; pintarVuelto(); break;
+    case 'elegirPersona': fiadoA = v; $('#fNom').value = v; $('#hoja').pinta(); $('#hErr').textContent = ''; break;
+    case 'copiarNum': porWhatsapp = true; copiar(D.config.yape_numero); break;
+    case 'compartirQr': porWhatsapp = true; compartirQr(); break;
+    case 'vender': vender(v); break;
+    case 'verVenta': verVenta(+v); break;
+    case 'anular': if (confirm('¿Anular esta venta? Las bebidas vuelven al stock.')) await ocupado(async () => { await api('anular', { id: +v }); cerrar(); pintar(); toast('Venta anulada'); }); break;
+    case 'escVender': escanear(codigoVender, 'Escanea la bebida que vendes'); break;
+    case 'escLlegada': escanear(codigoLlegada, 'Escanea la bebida que llegó', true); break;
+    case 'escribirCodigo': seguirEscaneando = false; escribirCodigo(codigoLlegada); break;
+    case 'sinCodigo': seguirEscaneando = false; fNuevo(''); break;
+    case 'camCerrar': seguirEscaneando = false; cerrarCamara(); break;
+    case 'camEscribir': { const cb = alLeer; cerrarCamara(); escribirCodigo(cb); break; }
+    case 'codigoListo': { const c = $('#cCod').value.trim(), cb = $('#hoja').cb; if (!c) return; cerrar(); cb && cb(c); break; }
+    case 'registrarAhora': seguirEscaneando = false; fNuevo(v); break;
+    case 'mas': { const i = $('#hCant'); i.value = Math.max(1, (parseInt(i.value, 10) || 0) + (+v === -1 ? -1 : +v)); break; }
+    case 'guardarLlegada': guardarLlegada(+v); break;
+    case 'guardarNuevo': guardarLlegada(null, v); break;
+    case 'editar': fEditar(+v); break;
+    case 'escCodigoEditar': { const id = +$('#hoja [data-a=guardarEditar]').dataset.v; const datos = { n: $('#eNom').value, p: $('#ePrecio').value, s: $('#eStock').value, w: $('#eWeb').checked, x: $('#eAct').checked };
+      escanear(c => { fEditar(id); $('#eNom').value = datos.n; $('#ePrecio').value = datos.p; $('#eStock').value = datos.s; $('#eWeb').checked = datos.w; $('#eAct').checked = datos.x; $('#eCod').value = c; }, 'Escanea el código'); break; }
+    case 'guardarEditar': guardarEditar(+v); break;
+    case 'recargar': await ocupado(async () => { await api('estado'); pintar(); }); break;
+    case 'entregar': fEntregar(+v); break;
+    case 'confirmarEntrega': { const id = +$('#hoja').dataset.id; await ocupado(async () => { await api('entregar', { id, pago: v }); cerrar(); pintar(); toast('✅ Pedido #' + id + ' entregado', true); sonar(880); }, '#hErr'); break; }
+    case 'cancelarPedido': if (confirm('¿Cancelar el pedido #' + v + '? Si ya te yapeó, devuélvele el dinero.')) await ocupado(async () => { await api('cancelar', { id: +v }); pintar(); toast('Pedido cancelado'); }); break;
+    case 'verPersona': verPersona(+v); break;
+    case 'editarPersona': editarPersona(+v); break;
+    case 'guardarPersona': await ocupado(async () => { await api('cliente', { id: +v, nombre: $('#pNom').value, celular: $('#pCel').value }); pintar(); verPersona(+v); }, '#hErr'); break;
+    case 'pagoTodo': { const c = D.clientes.find(x => x.id === +$('#hoja').dataset.id); abonar(Number(c.deuda), v); break; }
+    case 'pagoParte': { const m = parseFloat($('#aMonto').value); if (!(m > 0)) { $('#hErr').textContent = 'Escribe cuánto pagó.'; return; } abonar(m, v); break; }
+    case 'periodo': periodo = v; if (v === 'otro' && !rango) rango = calcRango('mes'); pintar(); break;
+    case 'rangoVer': rango = [$('#rDesde').value, $('#rHasta').value]; pintar(); break;
+    case 'guardarYape': await ocupado(async () => { await api('config', { yape_numero: $('#cYape').value, yape_nombre: $('#cYapeNom').value, whatsapp: $('#cWa').value }); pintar(); toast('Guardado', true); }); break;
+    case 'guardarNota': await ocupado(async () => { await api('config', { tienda_nota: $('#cNota').value }); pintar(); toast('Aviso guardado', true); }); break;
+    case 'quitarQr': if (confirm('¿Quitar la foto del QR?')) await ocupado(async () => { await api('config', { yape_qr: null }); localStorage.removeItem('bdr_qr'); pintar(); }); break;
+    case 'compartirTienda': compartir({ title: 'BEBIDRIAN', text: 'Pide tus bebidas en BEBIDRIAN: ', url: new URL('./', location.href).href }); break;
+    case 'guardarVend': await ocupado(async () => { await api('config', { vendedores: $('#cVend').value.split(',').map(x => x.trim()).filter(Boolean) }); pintar(); toast('Guardado', true); }); break;
+    case 'cambiarPin': await ocupado(async () => { await api('pin', { actual: $('#pinAct').value, nuevo: $('#pinNue').value }); pintar(); toast('🔒 PIN cambiado. Avísales a los demás.', true); }); break;
+    case 'salir': if (confirm('¿Salir? Para volver a entrar pedirá el PIN.')) { try { await api('salir'); } catch { } salirLocal(); } break;
+    case 'cerrar': cerrar(); break;
+  }
+});
+document.addEventListener('change', async e => {
+  if (e.target.id === 'qrFile' && e.target.files[0]) { try { await subirQr(e.target.files[0]); } catch (er) { toast(er.message); } }
+  if (e.target.id === 'cAbierta') await ocupado(async () => { await api('config', { tienda_abierta: e.target.checked }); pintar(); toast(e.target.checked ? 'La web recibe pedidos' : 'La web ya no recibe pedidos', true); });
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'fBuscar') { filtro = e.target.value; const pos = e.target.selectionStart; pintar(); const i = $('#fBuscar'); i.focus(); i.setSelectionRange(pos, pos); }
+  if (e.target.id === 'fProd') { filtroProd = e.target.value; const pos = e.target.selectionStart; pintar(); const i = $('#fProd'); i.focus(); i.setSelectionRange(pos, pos); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'cCod') $('#hoja [data-a=codigoListo]').click();
+  if (e.key === 'Escape' && !$('#velo').classList.contains('oculto')) cerrar();
+});
+$('#velo').addEventListener('click', e => { if (e.target.id === 'velo') cerrar(); });
+async function compartirQr() {
+  const num = D.config.yape_numero, txt = `Yape BEBIDRIAN: ${fmtCel(num)}${D.config.yape_nombre ? ' (' + D.config.yape_nombre + ')' : ''}\nTotal: ${S(totalCarro())}`, qr = qrGuardado();
+  if (qr && navigator.canShare) {
+    const blob = await (await fetch(qr)).blob(), f = new File([blob], 'yape-bebidrian.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); } catch { } return; }
+  }
+  compartir({ text: txt });
+}
+async function compartir(d) {
+  if (navigator.share) { try { await navigator.share(d); } catch { } return; }
+  location.href = 'https://wa.me/?text=' + encodeURIComponent((d.text || '') + (d.url || ''));
+}
+
+// ─────────── arranque ───────────
+setInterval(async () => { if (llave && D && document.visibilityState === 'visible' && !trabajando && $('#velo').classList.contains('oculto')) { try { await api('estado'); if (vista === 'pedidos') pintar(); } catch { } } }, 30000);
+PC.addEventListener('change', () => D && pintar());
+(async () => {
+  if (!llave) return mostrarIngreso();
+  try { await api('estado'); entrarApp(); traerQr(); }
+  catch (e) { if (llave) { $('#app').classList.remove('oculto'); $('#main').innerHTML = `<div class="card vacio"><span class="ic">📶</span>${esc(e.message)}<br><br><button class="bt pri" onclick="location.reload()">Reintentar</button></div>`; } }
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+</script>
+</body>
+</html>

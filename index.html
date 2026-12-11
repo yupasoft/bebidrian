@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BEBIDRIAN · Bebidas heladas a tu puerta</title>
+<meta name="description" content="No te quedes sin vida, refréscate con estas bebidas. Pide en BEBIDRIAN y paga con Yape.">
+<meta name="theme-color" content="#063B5C">
+<meta property="og:title" content="BEBIDRIAN">
+<meta property="og:description" content="No te quedes sin vida, refréscate con estas bebidas. Pide y paga con Yape.">
+<meta property="og:image" content="icono-512.png">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--az:#063B5C;--aq:#12B5D6;--lima:#9BE33B;--nar:#FF7A1A;--nar-t:#C2520A;--fondo:#EEF6FA;--tx:#0B2233;--tx2:#4A6275;--borde:#D5E4EC;--yape:#742284;--mal:#C62828;--ok:#177A45}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--tx);background:var(--fondo)}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0}
+button{font:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.oculto{display:none!important}
+.heroe{position:relative;overflow:hidden;color:#fff;padding:26px 5vw 34px;background:radial-gradient(circle at 12% 0,#12B5D6 0,transparent 50%),radial-gradient(circle at 95% 100%,#9BE33B66 0,transparent 45%),var(--az)}
+.heroe .burbuja{position:absolute;border-radius:50%;background:rgba(255,255,255,.12);animation:flota 9s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-18px)}}
+.marca{position:relative;display:flex;align-items:center;gap:16px}
+.marca h1{font:800 clamp(34px,6vw,64px)/1 Sora,sans-serif;letter-spacing:1px}
+.marca h1 i{font-style:normal;background:linear-gradient(90deg,#3FD0EE,#9BE33B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{position:relative;font-size:clamp(16px,2vw,22px);color:#D4F3FB;margin:12px 0 0;max-width:720px;font-style:italic}
+.nota{position:relative;display:inline-block;margin-top:14px;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 14px;font-weight:600}
+.cerrada{position:relative;display:inline-block;margin-top:14px;background:#FFD9C2;color:#6B2A00;border-radius:12px;padding:10px 14px;font-weight:700}
+main{padding:20px 5vw 120px}
+.buscar{display:flex;gap:10px;margin-bottom:16px}
+.in{width:100%;min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--borde);background:#fff;font-size:17px}
+.in:focus{outline:none;border-color:var(--aq)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.prod{background:#fff;border:1px solid var(--borde);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(6,59,92,.07)}
+.prod .foto{height:110px;display:grid;place-items:center;background:linear-gradient(160deg,var(--c1),var(--c2))}
+.prod .cuerpo{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.prod .n{font-weight:700;line-height:1.25}
+.prod .p{font:800 21px Sora,sans-serif;color:var(--az);margin-top:auto}
+.prod.agotado{opacity:.55}
+.paso{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.paso button{width:44px;height:44px;border-radius:12px;border:2px solid var(--borde);background:#fff;font:800 22px Sora,sans-serif;color:var(--az)}
+.paso b{font:800 18px Sora,sans-serif}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border-radius:14px;border:2px solid var(--borde);background:#fff;color:var(--az);font-weight:700;font-size:17px;text-decoration:none}
+.bt.pri{background:var(--nar);border-color:var(--nar);color:#fff}
+.bt.az{background:var(--az);border-color:var(--az);color:#fff}
+.bt.wa{background:#1FA855;border-color:#1FA855;color:#fff}
+.bt.ancho{width:100%}
+.bt:disabled{opacity:.55}
+.agregar{width:100%}
+.barra-pedido{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:12px;background:var(--az);color:#fff;border-radius:18px;padding:10px 10px 10px 18px;box-shadow:0 8px 26px rgba(6,59,92,.4);max-width:720px;margin:0 auto}
+.barra-pedido div{flex:1}
+.barra-pedido b{display:block;font:800 22px Sora,sans-serif}
+.barra-pedido span{font-size:13.5px;color:#BFE9F5}
+#velo{position:fixed;inset:0;z-index:50;background:rgba(6,30,46,.55);display:flex;align-items:flex-end;justify-content:center}
+#hoja{width:100%;max-height:94vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){#velo{align-items:center}#hoja{width:600px;border-radius:22px}}
+#hoja h3{font-size:22px}
+.lin{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--borde)}
+.lin .n{flex:1}
+.lin .n small{display:block;color:var(--tx2)}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0;font:800 26px Sora,sans-serif;color:var(--az)}
+label{display:block;font-weight:700;font-size:14px;color:var(--tx2);margin:12px 0 6px}
+.err{color:var(--mal);font-weight:600;min-height:22px;margin-top:8px}
+.pie{display:grid;gap:10px;margin-top:14px}
+.ok{text-align:center}
+.ok .num{font:800 46px Sora,sans-serif;color:var(--yape)}
+.qr{display:block;width:min(280px,78vw);margin:10px auto;border-radius:14px;border:3px solid #F1E2F5}
+.yape{display:flex;align-items:center;justify-content:center;gap:10px;background:#F6EDF8;border-radius:14px;padding:12px;margin:8px 0}
+.yape b{font:800 26px Sora,sans-serif;color:var(--yape);letter-spacing:1px}
+.pasos{text-align:left;background:#F3F8FB;border-radius:14px;padding:12px 14px 12px 34px;margin:12px 0}
+.pasos li{margin:4px 0}
+.mios{margin-top:24px}
+.mio{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin-top:8px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.chip.pendiente{background:#FFE6D4;color:var(--nar-t)}.chip.vendido{background:#DDF2E6;color:var(--ok)}.chip.cancelado{background:#FADADA;color:var(--mal)}
+footer{text-align:center;color:var(--tx2);font-size:13px;padding:20px}
+.vacio{text-align:center;color:var(--tx2);padding:30px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="heroe">
+  <span class="burbuja" style="width:120px;height:120px;right:8%;top:16px"></span>
+  <span class="burbuja" style="width:46px;height:46px;right:22%;top:110px;animation-delay:-3s"></span>
+  <span class="burbuja" style="width:70px;height:70px;left:58%;top:-20px;animation-delay:-6s"></span>
+  <div class="marca">
+    <svg width="78" height="94" viewBox="0 0 100 120" aria-hidden="true"><defs>
+    <linearGradient id="tg" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#5BE7FF"/><stop offset=".55" stop-color="#12B5D6"/><stop offset="1" stop-color="#075A8C"/></linearGradient>
+    <linearGradient id="to" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C6F55A"/><stop offset="1" stop-color="#7FD11F"/></linearGradient>
+    <linearGradient id="tn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#FF6A00"/></linearGradient>
+    <clipPath id="tc"><path d="M50 4C50 4 90 50 90 76a40 40 0 0 1-80 0C10 50 50 4 50 4z"/></clipPath>
+  </defs>
+  <path d="M50 4C50 4 90 50 90 76a40 40 0 0 1-80 0C10 50 50 4 50 4z" fill="url(#tg)"/>
+  <g clip-path="url(#tc)">
+    <path d="M0 88c12-8 24-8 36 0s24 8 36 0 22-8 30-2v40H0z" fill="url(#to)"/>
+    <path d="M0 96c12-7 24-7 36 0s24 7 36 0 22-7 30-2v30H0z" fill="#3FA80F" opacity=".35"/>
+  </g>
+  <path d="M44 30h12v8c0 2.5 8 6 8 15v34a5 5 0 0 1-5 5H41a5 5 0 0 1-5-5V53c0-9 8-12.5 8-15z" fill="#fff"/>
+  <rect x="43" y="24" width="14" height="6" rx="2" fill="url(#tn)"/>
+  <rect x="36" y="60" width="28" height="13" fill="#063B5C" opacity=".9"/>
+  <path d="M40 66.5h20" stroke="#9BE33B" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="24" cy="66" r="4" fill="#fff" opacity=".85"/><circle cx="73" cy="58" r="3" fill="#fff" opacity=".8"/>
+  <circle cx="70" cy="44" r="1.8" fill="#fff" opacity=".7"/><circle cx="28" cy="52" r="2.2" fill="#fff" opacity=".7"/>
+  <path d="M24 74c0-12 6-24 14-36" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".45"/></svg>
+    <h1>BEBI<i>DRIAN</i></h1>
+  </div>
+  <p class="lema">«No te quedes sin vida, refréscate con estas bebidas»</p>
+  <div id="aviso"></div>
+</header>
+<main>
+  <div class="buscar"><input class="in" id="buscar" type="search" placeholder="¿Qué bebida buscas?" autocomplete="off"></div>
+  <div id="lista" class="grid"><div class="vacio" style="grid-column:1/-1">Cargando bebidas…</div></div>
+  <div class="mios" id="mios"></div>
+</main>
+<footer>BEBIDRIAN · Pedidos con pago por Yape</footer>
+<div id="barra" class="barra-pedido oculto"><div><b id="bTot"></b><span id="bCant"></span></div><button class="bt pri" data-a="verPedido">Ver mi pedido</button></div>
+<div id="velo" class="oculto"><div id="hoja" role="dialog" aria-modal="true"></div></div>
+
+<script>
+'use strict';
+const API = 'https://ylwqztypjilecjwywawd.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_oHr1AqDbKi_lileKrmkhMg_4T6zYJ7E';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = n => 'S/ ' + Number(n || 0).toFixed(2);
+const fmtCel = n => String(n || '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3');
+const COLORES = [['#12B5D6', '#0A5580'], ['#FF7A1A', '#C2520A'], ['#9BE33B', '#3E8E1A'], ['#B04FD0', '#742284'], ['#FFB21E', '#D07A00'], ['#2ED3B7', '#0F8F7A']];
+let T = null, carro = new Map(), filtro = '';
+
+async function rpc(fn, body) {
+  let r;
+  try { r = await fetch(API + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch { throw new Error('Sin conexión. Revisa tu internet.'); }
+  if (!r.ok) throw new Error('No pudimos conectar con la tienda. Intenta en un momento.');
+  return r.json();
+}
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+function botella(nombre) {
+  const [c1, c2] = COLORES[hash(nombre) % COLORES.length];
+  return `<div class="foto" style="--c1:${c1};--c2:${c2}"><svg width="54" height="84" viewBox="0 0 40 64" aria-hidden="true"><path d="M15 3h10v8c0 2 7 5 7 13v34a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V24c0-8 7-11 7-13z" fill="rgba(255,255,255,.88)"/><rect x="8" y="30" width="24" height="14" fill="${c2}" opacity=".85"/><rect x="14" y="0" width="12" height="5" rx="1.5" fill="#fff"/></svg></div>`;
+}
+async function cargar() {
+  try { T = await rpc('bdr_tienda', {}); pintar(); pintarMios(); }
+  catch (e) { $('#lista').innerHTML = `<div class="vacio" style="grid-column:1/-1">${esc(e.message)}<br><br><button class="bt az" onclick="cargar()">Reintentar</button></div>`; }
+}
+function pintar() {
+  $('#aviso').innerHTML = (T.abierta ? '' : '<div class="cerrada">⏸ En este momento no estamos recibiendo pedidos por la web. Escríbenos por WhatsApp.</div><br>') + (T.nota ? `<div class="nota">📢 ${esc(T.nota)}</div>` : '');
+  const ps = T.productos.filter(p => !filtro || p.nombre.toLowerCase().includes(filtro.toLowerCase()));
+  $('#lista').innerHTML = ps.length ? ps.map(p => {
+    const c = carro.get(p.id) || 0, agot = p.disponible <= 0;
+    return `<div class="prod ${agot ? 'agotado' : ''}">${botella(p.nombre)}<div class="cuerpo"><span class="n">${esc(p.nombre)}</span><span class="p">${S(p.precio)}</span>
+      ${agot ? '<span class="chip cancelado" style="text-align:center">Agotado</span>' : !T.abierta ? '' : c ? `<div class="paso"><button data-a="menos" data-v="${p.id}" aria-label="Quitar uno">−</button><b>${c}</b><button data-a="mas" data-v="${p.id}" aria-label="Agregar uno" ${c >= p.disponible ? 'disabled' : ''}>+</button></div>`
+        : `<button class="bt az agregar" data-a="mas" data-v="${p.id}">Agregar</button>`}</div></div>`;
+  }).join('') : `<div class="vacio" style="grid-column:1/-1">${T.productos.length ? 'No encontramos esa bebida.' : 'Pronto tendremos bebidas aquí.'}</div>`;
+  const n = [...carro.values()].reduce((a, b) => a + b, 0);
+  $('#barra').classList.toggle('oculto', !n);
+  $('#bTot').textContent = S(total()); $('#bCant').textContent = n + (n === 1 ? ' bebida' : ' bebidas');
+}
+const prod = id => T.productos.find(p => p.id === id);
+const total = () => [...carro].reduce((a, [id, c]) => a + (prod(id) ? prod(id).precio * c : 0), 0);
+function cambiar(id, d) {
+  const p = prod(id); if (!p) return;
+  const c = Math.min(p.disponible, Math.max(0, (carro.get(id) || 0) + d));
+  if (c) carro.set(id, c); else carro.delete(id);
+  pintar(); if ($('#hoja').dataset.h === 'pedido') { if (carro.size) verPedido(); else cerrar(); }
+}
+function verPedido() {
+  const g = JSON.parse(localStorage.getItem('bdr_cliente') || '{}');
+  hoja('pedido', `<h3>Tu pedido</h3>
+    ${[...carro].map(([id, c]) => { const p = prod(id); return `<div class="lin"><span class="n"><b>${esc(p.nombre)}</b><small>${S(p.precio)} c/u</small></span><span class="paso" style="gap:8px"><button data-a="menos" data-v="${id}">−</button><b>${c}</b><button data-a="mas" data-v="${id}" ${c >= p.disponible ? 'disabled' : ''}>+</button></span></div>`; }).join('')}
+    <div class="total"><span>Total</span><span>${S(total())}</span></div>
+    <label for="nom">Tu nombre</label><input class="in" id="nom" maxlength="60" autocomplete="name" value="${esc(g.nombre || '')}">
+    <label for="cel">Tu celular</label><input class="in" id="cel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="9 dígitos" value="${esc(g.celular || '')}">
+    <label for="dir">Dirección o referencia de entrega</label><input class="in" id="dir" maxlength="200" autocomplete="street-address" value="${esc(g.direccion || '')}">
+    <label for="nota">Nota (opcional)</label><input class="in" id="nota" maxlength="200" placeholder="Ej. bien heladas, tocar el timbre">
+    <div class="err" id="err"></div>
+    <div class="pie"><button class="bt pri" data-a="pedir">Hacer pedido y pagar con Yape</button><button class="bt" data-a="cerrar">Seguir eligiendo</button></div>`);
+}
+async function pedir() {
+  const d = { nombre: $('#nom').value.trim(), celular: $('#cel').value.replace(/\D/g, ''), direccion: $('#dir').value.trim(), nota: $('#nota').value.trim(),
+    lineas: [...carro].map(([id, cantidad]) => ({ id, cantidad })) };
+  if (d.nombre.length < 2) return $('#err').textContent = 'Escribe tu nombre.';
+  if (!/^9\d{8}$/.test(d.celular)) return $('#err').textContent = 'Escribe tu celular (9 dígitos).';
+  if (d.direccion.length < 3) return $('#err').textContent = 'Escribe dónde te lo llevamos.';
+  const b = $('[data-a=pedir]'); b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const r = await rpc('bdr_pedir', { p: d });
+    if (r.error) { $('#err').textContent = r.error; b.disabled = false; b.textContent = 'Hacer pedido y pagar con Yape'; return; }
+    localStorage.setItem('bdr_cliente', JSON.stringify({ nombre: d.nombre, celular: d.celular, direccion: d.direccion }));
+    const mios = JSON.parse(localStorage.getItem('bdr_mios') || '[]'); mios.unshift({ id: r.id, cel: d.celular, total: r.total, f: Date.now() }); localStorage.setItem('bdr_mios', JSON.stringify(mios.slice(0, 5)));
+    const detalle = [...carro].map(([id, c]) => c + ' ' + prod(id).nombre).join(', ');
+    carro.clear(); pagar(r.id, r.total, detalle); cargar();
+  } catch (e) { $('#err').textContent = e.message; b.disabled = false; b.textContent = 'Hacer pedido y pagar con Yape'; }
+}
+function pagar(id, tot, detalle) {
+  const msg = `Hola BEBIDRIAN, hice el pedido #${id} por ${S(tot)}${detalle ? ' (' + detalle + ')' : ''} y ya pagué con Yape.`;
+  hoja('pagar', `<div class="ok"><h3>¡Pedido recibido!</h3><div class="num">#${id}</div>
+    <p style="margin:4px 0 0">Ahora paga <b style="font:800 24px Sora,sans-serif">${S(tot)}</b> con Yape</p>
+    ${T.yape_qr ? `<img class="qr" src="${T.yape_qr}" alt="QR de Yape de BEBIDRIAN">` : ''}
+    <div class="yape"><span>Yape</span><b>${esc(fmtCel(T.yape_numero))}</b></div>${T.yape_nombre ? `<div style="color:var(--tx2)">a nombre de ${esc(T.yape_nombre)}</div>` : ''}
+    <button class="bt ancho" style="margin-top:8px" data-a="copiar">📋 Copiar número</button>
+    <ol class="pasos"><li>Abre tu Yape y paga <b>${S(tot)}</b>${T.yape_qr ? ' escaneando el QR o' : ''} al número de arriba.</li><li>En el mensaje del Yape escribe: <b>Pedido ${id}</b>.</li><li>Te llevamos tu pedido. 🛵</li></ol>
+    <div class="pie">${T.whatsapp ? `<a class="bt wa" href="https://wa.me/51${esc(T.whatsapp)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Avisar por WhatsApp que ya pagué</a>` : ''}<button class="bt" data-a="cerrar">Listo</button></div></div>`);
+}
+async function pintarMios() {
+  const mios = JSON.parse(localStorage.getItem('bdr_mios') || '[]').filter(m => Date.now() - m.f < 3 * 864e5);
+  if (!mios.length) { $('#mios').innerHTML = ''; return; }
+  const est = await Promise.all(mios.map(m => rpc('bdr_ver_pedido', { p_id: m.id, p_celular: m.cel }).catch(() => ({}))));
+  const NOM = { pendiente: 'En camino / por entregar', vendido: 'Entregado ✓', cancelado: 'Cancelado' };
+  $('#mios').innerHTML = `<h3 style="font-size:18px">Mis pedidos</h3>` + mios.map((m, i) => est[i].estado ? `<div class="mio"><span><b>Pedido #${m.id}</b> · ${S(m.total)}</span><span class="chip ${est[i].estado}">${NOM[est[i].estado]}</span></div>` : '').join('');
+}
+function hoja(n, html) { const h = $('#hoja'); h.dataset.h = n; h.innerHTML = html; $('#velo').classList.remove('oculto'); }
+function cerrar() { $('#velo').classList.add('oculto'); $('#hoja').dataset.h = ''; }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = +b.dataset.v;
+  if (a === 'mas') cambiar(v, 1);
+  else if (a === 'menos') cambiar(v, -1);
+  else if (a === 'verPedido') verPedido();
+  else if (a === 'pedir') pedir();
+  else if (a === 'cerrar') cerrar();
+  else if (a === 'copiar') { try { await navigator.clipboard.writeText(T.yape_numero); b.textContent = '✅ Número copiado'; } catch { prompt('Copia el número:', T.yape_numero); } }
+});
+$('#velo').addEventListener('click', e => { if (e.target.id === 'velo') cerrar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+$('#buscar').addEventListener('input', e => { filtro = e.target.value; pintar(); });
+cargar();
+setInterval(() => { if (document.visibilityState === 'visible' && $('#velo').classList.contains('oculto')) cargar(); }, 60000);
+</script>
+</body>
+</html>
